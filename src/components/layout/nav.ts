@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { ClipboardList, FlaskConical, LayoutDashboard, Receipt, Send, Target } from 'lucide-react';
+import { ClipboardList, Eye, FileText, FlaskConical, LayoutDashboard, Receipt, Send, Settings, Sparkles, Target } from 'lucide-react';
 
 export interface NavItem {
   to: string;
@@ -18,6 +18,10 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/goals', label: 'Savings goals', icon: Target, description: 'Targets, progress and feasibility', group: 'Plan' },
   { to: '/remittances', label: 'Remittances', icon: Send, description: 'Received and expected transfers', group: 'Records', mobilePrimary: true },
   { to: '/expenses', label: 'Expenses', icon: Receipt, description: 'Bills, obligations and spending', group: 'Records', mobilePrimary: true },
+  { to: '/assistant', label: 'AI assistant', icon: Sparkles, description: 'Plain-language explanations (demo)', group: 'Insights' },
+  { to: '/reports', label: 'Reports', icon: FileText, description: 'Trends, history and export', group: 'Insights' },
+  { to: '/sender-view', label: 'Sender view', icon: Eye, description: 'What a family member abroad sees', group: 'Insights' },
+  { to: '/settings', label: 'Settings', icon: Settings, description: 'Profile, preferences and data', group: 'Account' },
 ];
 
 export const NAV_GROUPS: NavItem['group'][] = ['Plan', 'Records', 'Insights', 'Account'];

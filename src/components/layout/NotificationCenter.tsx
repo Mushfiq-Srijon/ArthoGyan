@@ -6,6 +6,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Menu';
 import { useFormat, useSettings, useUpdateSettings } from '@/hooks/useHousehold';
 import { useRemittances } from '@/features/remittances/hooks';
 import { useExpenses } from '@/features/expenses/hooks';
+import { useGoals } from '@/features/goals/hooks';
 import { deriveNotifications, type AppNotification, type NotificationKind } from '@/lib/notifications';
 import { DEFAULT_SETTINGS } from '@/data/seed';
 import type { SavingsGoal } from '@/types/domain';
@@ -28,8 +29,10 @@ const TONE_CLS = {
   positive: 'bg-positive-soft text-positive',
 };
 
+const NO_GOALS: SavingsGoal[] = [];
+
 export function NotificationCenter() {
-  const goals: SavingsGoal[] = [];
+  const goals = useGoals().data ?? NO_GOALS;
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const { money, date, today } = useFormat();

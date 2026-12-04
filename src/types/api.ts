@@ -100,7 +100,20 @@ export interface AssistantFacts {
   monthSpentMinor: number;
   goals: { name: string; health: string; requiredMonthlyMinor: number; plannedMinor: number; remainingMinor: number }[];
   plannedSavingsMinor: number;
-  savedScenario: { name: string; shortfallMinor: number; projectedEndMinor: number } | null;
+  savedScenario: {
+    name: string;
+    shortfallMinor: number;
+    projectedEndMinor: number;
+    delayDays: number;
+    transferDate: ISODate;
+    transferNetMinor: number;
+    baselineTransferNetMinor: number;
+    obligationsCovered: number;
+    obligationsTotal: number;
+    savingsCoveredMinor: number;
+    savingsPlannedMinor: number;
+    baselineShortfallMinor: number;
+  } | null;
 }
 
 export interface AssistantMessageResponse {

@@ -144,6 +144,10 @@ export const mockSettingsService: SettingsService = {
     await latency(500);
     resetDataset();
   },
+  async exportData() {
+    await latency(250);
+    return clone(getDataset());
+  },
 };
 
 export function baseCurrency(): CurrencyCode {

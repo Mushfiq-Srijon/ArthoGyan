@@ -2,7 +2,8 @@ import { useCallback, useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { services } from '@/services';
 import { qk, RECORD_DEPENDENT_ROOTS } from './queryKeys';
-import type { AppSettings, CurrencyCode, ISODate, Money, MonthKey } from '@/types/domain';
+import { toast } from 'sonner';
+import type { AppSettings, CurrencyCode, Household, ISODate, Money, MonthKey } from '@/types/domain';
 import type { SettingsPatch } from '@/types/api';
 import { DEFAULT_SETTINGS } from '@/data/seed';
 import { formatDate, formatMoney, formatMonth, type FormatPrefs, type MoneyFormatOptions } from '@/lib/format';
@@ -30,6 +31,18 @@ export function useUpdateSettings() {
       if (ctx?.prev) qc.setQueryData(qk.settings, ctx.prev);
     },
     onSettled: () => qc.invalidateQueries({ queryKey: qk.settings }),
+  });
+}
+
+export function useUpdateHousehold() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (patch: Partial<Pick<Household, 'name' | 'city'>>) => services.household.updateHousehold(patch),
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: qk.household });
+      toast.success('Household profile saved');
+    },
+    onError: () => toast.error('The profile could not be saved'),
   });
 }
 

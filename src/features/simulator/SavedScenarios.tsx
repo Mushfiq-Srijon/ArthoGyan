@@ -24,7 +24,7 @@ interface Props {
   onLoad: (s: Scenario) => boolean;
 }
 
-function suggestName(t: Remittance, a: TransferAssumption, b: TransferAssumption) {
+export function suggestName(t: Remittance, a: TransferAssumption, b: TransferAssumption) {
   const parts: string[] = [];
   if (a.delayDays) parts.push(`${a.delayDays} days late`);
   if (a.sentAmountMinor !== b.sentAmountMinor) parts.push(`${Math.round((a.sentAmountMinor / b.sentAmountMinor) * 100)}% amount`);

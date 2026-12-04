@@ -2,6 +2,7 @@ import type {
   AppSettings,
   AssistantConversation,
   Budget,
+  DemoDataset,
   Expense,
   Household,
   ISODate,
@@ -97,6 +98,8 @@ export interface SettingsService {
   get(): Promise<AppSettings>;
   update(patch: SettingsPatch): Promise<AppSettings>;
   resetDemo(): Promise<void>;
+  /** GET /api/v1/me/export — a copy of the household's records for the user to keep. */
+  exportData(): Promise<DemoDataset>;
 }
 
 export interface Services {

@@ -19,8 +19,8 @@ type Intent = 'coverage' | 'late' | 'categories' | 'savings' | 'scenario' | 'gen
 
 function detectIntent(text: string): Intent {
   const t = text.toLowerCase();
-  if (/(late|delay|two weeks|2 weeks)/.test(t)) return 'late';
   if (/(scenario|simulat)/.test(t)) return 'scenario';
+  if (/\b(late|delay(ed)?|two weeks|2 weeks)\b/.test(t)) return 'late';
   if (/(categor|largest|biggest|spend|expense)/.test(t)) return 'categories';
   if (/(saving|contribut|goal)/.test(t)) return 'savings';
   if (/(cover|30 days|next month|afford|enough)/.test(t)) return 'coverage';
@@ -135,12 +135,26 @@ function compose(req: AssistantMessageRequest): AssistantStructuredContent {
         break;
       }
       const s = f.savedScenario;
+      const late = s.delayDays > 0;
+      const smaller = s.transferNetMinor < s.baselineTransferNetMinor;
+      const change = [late && `arrives ${s.delayDays} days later (${formatDate(s.transferDate)})`, smaller && `brings ${m(s.baselineTransferNetMinor - s.transferNetMinor, f)} less`]
+        .filter(Boolean)
+        .join(' and ');
       summary =
         s.shortfallMinor > 0
-          ? `In “${s.name}”, the household would run short by up to ${m(s.shortfallMinor, f)} before funds arrive, ending the window at ${m(s.projectedEndMinor, f)}.`
-          : `In “${s.name}”, all obligations stay covered and the window ends at ${m(s.projectedEndMinor, f)}.`;
-      observations.push('These figures come from ArthoGyan’s deterministic scenario calculation saved in the simulator.');
-      suggestions.push('Compare it with the baseline in the simulator to see which payment dates drive the difference.');
+          ? `In “${s.name}”, the transfer ${change || 'changes'}, so some payments fall due before the money is there. The plan shows a temporary shortfall of up to ${m(s.shortfallMinor, f)}${s.baselineShortfallMinor === 0 ? ', compared with none in the baseline' : ''}.`
+          : `In “${s.name}”, the transfer ${change || 'is unchanged'}, and every obligation can still be paid on time. The window ends at ${m(s.projectedEndMinor, f)}.`;
+      observations.push(`${s.obligationsCovered} of ${s.obligationsTotal} obligations can be paid on their due dates from cash on hand.`);
+      observations.push(`Net amount received: ${m(s.transferNetMinor, f)} (baseline ${m(s.baselineTransferNetMinor, f)}).`);
+      observations.push(`Savings that can be set aside on schedule: ${m(s.savingsCoveredMinor, f)} of ${m(s.savingsPlannedMinor, f)}.`);
+      if (s.shortfallMinor > 0) {
+        suggestions.push(`Keep about ${m(s.shortfallMinor, f)} available before the transfer date, or ask whether the earliest large payment can move a few days.`);
+        suggestions.push('Postponing this month’s savings deposit until the transfer arrives is one option — it is your decision, not an automatic change.');
+      } else {
+        suggestions.push('This scenario leaves the plan intact; you could test a longer delay to find where it starts to break.');
+      }
+      assumptions.push('A saved scenario is hypothetical. It is not a prediction of when or how much money will arrive.');
+      assumptions.push('Figures are as saved in the simulator; reload the scenario there to recalculate with today’s records.');
       break;
     }
     default: {

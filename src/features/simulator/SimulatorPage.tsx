@@ -1,7 +1,10 @@
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
-import { FlaskConical, MessageSquareText, Plus, Send } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { FlaskConical, MessageSquareText, Plus, Send, Sparkles } from 'lucide-react';
 import type { Scenario } from '@/types/domain';
+import { toSnapshot } from '@/lib/finance/scenario';
+import { useSaveScenario } from './hooks';
 import { PageHeader, stagger } from '@/components/layout/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Card, CardBody, CardHeader } from '@/components/ui/Card';
@@ -15,12 +18,32 @@ import { ScenarioControls } from './ScenarioControls';
 import { ComparisonPanel, VerdictBanner } from './ComparisonPanel';
 import { BalanceChart } from './BalanceChart';
 import { CashTimeline } from './CashTimeline';
-import { SavedScenarios } from './SavedScenarios';
+import { SavedScenarios, suggestName } from './SavedScenarios';
 
 export function SimulatorPage() {
   const sim = useSimulator();
   const { base } = useFormat();
   const { openRemittance } = useQuickActions();
+  const navigate = useNavigate();
+  const save = useSaveScenario();
+
+  /** Demo step 6: save the current scenario, then ask the assistant to explain it in plain language. */
+  function explainWithAssistant() {
+    if (!sim.transfer || !sim.assumption || !sim.base || !sim.baseline || !sim.scenario) return;
+    if (!sim.isModified) {
+      navigate(`/assistant?prompt=${encodeURIComponent('Can my household cover the next 30 days of planned expenses?')}`);
+      return;
+    }
+    save.mutate(
+      {
+        name: suggestName(sim.transfer, sim.assumption, sim.base),
+        assumptions: { ...sim.assumption, horizonDays: sim.horizon },
+        result: toSnapshot(sim.scenario),
+        baseline: toSnapshot(sim.baseline),
+      },
+      { onSuccess: () => navigate(`/assistant?prompt=${encodeURIComponent('Explain my latest saved scenario.')}`) },
+    );
+  }
 
   function onLoad(s: Scenario) {
     const ok = sim.load({ ...s.assumptions }, s.assumptions.horizonDays);
@@ -86,6 +109,12 @@ export function SimulatorPage() {
                   icon={<MessageSquareText />}
                   title="What changes, in plain language"
                   description={<TrustLabel>Deterministic explanation generated from the numbers above</TrustLabel>}
+                  action={
+                    <Button size="xs" variant="soft" leftIcon={<Sparkles className="size-3.5" />} loading={save.isPending} onClick={explainWithAssistant}>
+                      <span className="hidden sm:inline">{sim.isModified ? 'Save & ask assistant' : 'Ask assistant'}</span>
+                      <span className="sm:hidden">Ask</span>
+                    </Button>
+                  }
                 />
                 <CardBody className="pt-3">
                   {sim.isModified ? (
