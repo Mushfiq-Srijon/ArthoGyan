@@ -1,0 +1,237 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/manrope';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------
+ * ArthoGyan design tokens
+ * Deep navy/blue identity, teal for positive states, amber for caution,
+ * red reserved for genuine negative states (blueprint §5.4).
+ * ------------------------------------------------------------------ */
+:root {
+  color-scheme: light;
+  --bg: #f4f6fa;
+  --bg-elevated: #fbfcfe;
+  --surface: #ffffff;
+  --surface-2: #f3f6fa;
+  --surface-3: #e9eef5;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e3;
+  --fg: #0d1a33;
+  --fg-muted: #4f5d76;
+  --fg-subtle: #7f8ba2;
+
+  --primary: #1e46b8;
+  --primary-hover: #183a9c;
+  --primary-soft: #e9effd;
+  --primary-fg: #ffffff;
+  --navy: #0d2152;
+
+  --positive: #0b8a78;
+  --positive-strong: #0f766e;
+  --positive-soft: #e2f5f1;
+  --caution: #a35f00;
+  --caution-strong: #d98200;
+  --caution-soft: #fdf3e0;
+  --negative: #c0362c;
+  --negative-soft: #fcebe9;
+  --info: #2563eb;
+  --info-soft: #e8f0fe;
+  --neutral-soft: #eef1f6;
+
+  --chart-income: #0d9488;
+  --chart-expense: #2f4fc4;
+  --chart-scenario: #d97706;
+  --chart-grid: #e6ebf2;
+  --chart-axis: #7f8ba2;
+
+  --shadow-xs: 0 1px 2px rgb(13 26 51 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(13 26 51 / 0.04), 0 2px 8px -2px rgb(13 26 51 / 0.06);
+  --shadow-md: 0 2px 4px rgb(13 26 51 / 0.04), 0 12px 32px -8px rgb(13 26 51 / 0.14);
+  --shadow-lg: 0 8px 16px rgb(13 26 51 / 0.06), 0 24px 64px -12px rgb(13 26 51 / 0.22);
+  --ring: rgb(30 70 184 / 0.45);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #080e1c;
+  --bg-elevated: #0c1426;
+  --surface: #0f1829;
+  --surface-2: #141f35;
+  --surface-3: #1b2842;
+  --line: #1f2c47;
+  --line-strong: #2c3c5e;
+  --fg: #e6ebf5;
+  --fg-muted: #a2aec5;
+  --fg-subtle: #6f7c97;
+
+  --primary: #7392ff;
+  --primary-hover: #8fa8ff;
+  --primary-soft: rgb(115 146 255 / 0.13);
+  --primary-fg: #08101f;
+  --navy: #0b1730;
+
+  --positive: #34d3b8;
+  --positive-strong: #2dd4bf;
+  --positive-soft: rgb(45 212 191 / 0.12);
+  --caution: #f5b544;
+  --caution-strong: #fbbf24;
+  --caution-soft: rgb(251 191 36 / 0.12);
+  --negative: #f78b82;
+  --negative-soft: rgb(248 113 113 / 0.13);
+  --info: #7aa7ff;
+  --info-soft: rgb(122 167 255 / 0.13);
+  --neutral-soft: rgb(148 163 194 / 0.12);
+
+  --chart-income: #2dd4bf;
+  --chart-expense: #7392ff;
+  --chart-scenario: #fbbf24;
+  --chart-grid: #1c2843;
+  --chart-axis: #6f7c97;
+
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 10px -2px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 2px 6px rgb(0 0 0 / 0.3), 0 14px 36px -8px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 8px 20px rgb(0 0 0 / 0.35), 0 28px 70px -12px rgb(0 0 0 / 0.65);
+  --ring: rgb(115 146 255 / 0.55);
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Manrope Variable', 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-fg: var(--primary-fg);
+  --color-navy: var(--navy);
+  --color-positive: var(--positive);
+  --color-positive-strong: var(--positive-strong);
+  --color-positive-soft: var(--positive-soft);
+  --color-caution: var(--caution);
+  --color-caution-strong: var(--caution-strong);
+  --color-caution-soft: var(--caution-soft);
+  --color-negative: var(--negative);
+  --color-negative-soft: var(--negative-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-neutral-soft: var(--neutral-soft);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  --radius-card: 1.125rem;
+  --radius-control: 0.75rem;
+
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes menu-out {
+  from { opacity: 1; }
+  to { opacity: 0; transform: scale(0.98); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scrollbar-gutter: stable;
+  }
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+    min-height: 100dvh;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+  ::selection {
+    background: var(--primary-soft);
+    color: var(--fg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='date']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
+  }
+  .dark input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(0.85);
+  }
+}
+
+@layer utilities {
+  .tabular { font-variant-numeric: tabular-nums; }
+  .text-balance { text-wrap: balance; }
+  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  .bg-dots {
+    background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+}
+
+/* Smooth colour change while the theme switches (fallback when View Transitions are unavailable). */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: background-color 280ms ease, border-color 280ms ease, color 200ms ease, fill 280ms ease,
+    stroke 280ms ease, box-shadow 280ms ease !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Recharts focus outline cleanup — keyboard focus is handled by our wrappers. */
+.recharts-wrapper *:focus { outline: none; }
+.recharts-tooltip-cursor { fill: var(--surface-3); opacity: 0.6; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  :root, .dark {
+    --bg: #ffffff; --surface: #ffffff; --surface-2: #f6f8fb; --fg: #0d1a33; --fg-muted: #4f5d76; --line: #d9e0ea;
+  }
+  html { color-scheme: light; }
+  body { background: #fff !important; }
+  .no-print { display: none !important; }
+  .print-break { break-inside: avoid; }
+}
