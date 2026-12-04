@@ -1,6 +1,10 @@
 import { useMemo } from 'react';
 import { motion } from 'motion/react';
-import { CalendarDays } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, CalendarDays, CircleCheck, Plus, Receipt, Send } from 'lucide-react';
+import { Button, ButtonLink } from '@/components/ui/Button';
+import { useQuickActions } from '@/app/QuickActions';
+import { useMarkPaid } from '@/features/expenses/hooks';
 import { PageHeader, stagger } from '@/components/layout/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Display';
@@ -26,6 +30,9 @@ export function DashboardPage() {
   const { data: ctx } = useHouseholdContext();
   const dashboard = useDashboard(fmt.thisMonth);
   const cash = useCashPosition();
+  const navigate = useNavigate();
+  const { openRemittance, openExpense } = useQuickActions();
+  const markPaid = useMarkPaid();
 
   const insight = useMemo(() => {
     if (!cash.ready) return null;
@@ -55,6 +62,16 @@ export function DashboardPage() {
             {fmt.date(fmt.today, 'long')} · figures in {fmt.currency}
           </span>
         }
+        actions={
+          <>
+            <Button variant="secondary" leftIcon={<Receipt className="size-4" />} onClick={() => openExpense()}>
+              Add expense
+            </Button>
+            <Button leftIcon={<Send className="size-4" />} onClick={() => openRemittance()}>
+              Add transfer
+            </Button>
+          </>
+        }
       />
 
       {dashboard.isError ? (
@@ -81,13 +98,39 @@ export function DashboardPage() {
               )}
             </motion.div>
             <motion.div variants={stagger.item} className="xl:col-span-7">
-              <UpcomingObligationsCard items={dashboard.data.upcoming} />
+              <UpcomingObligationsCard
+                items={dashboard.data.upcoming}
+                action={<ButtonLink to="/expenses" variant="ghost" size="xs" rightIcon={<ArrowRight className="size-3.5" />}>View all</ButtonLink>}
+                renderRowAction={(e) => (
+                  <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    aria-label={`Mark ${e.title} as paid`}
+                    title="Mark as paid today"
+                    loading={markPaid.isPending && markPaid.variables?.expense.id === e.id}
+                    onClick={() => markPaid.mutate({ expense: e, date: fmt.today })}
+                  >
+                    <CircleCheck className="size-4" />
+                  </Button>
+                )}
+              />
             </motion.div>
             <motion.div variants={stagger.item} className="xl:col-span-5">
-              <PendingTransfersCard items={dashboard.data.pendingTransfers} />
+              <PendingTransfersCard
+                items={dashboard.data.pendingTransfers}
+                action={
+                  <Button size="xs" variant="ghost" leftIcon={<Plus className="size-3.5" />} onClick={() => openRemittance()}>
+                    Add
+                  </Button>
+                }
+              />
             </motion.div>
             <motion.div variants={stagger.item} className="xl:col-span-12">
-              <ActivityCard items={dashboard.data.recent} />
+              <ActivityCard
+                items={dashboard.data.recent}
+                action={<ButtonLink to="/remittances" variant="ghost" size="xs" rightIcon={<ArrowRight className="size-3.5" />}>View all</ButtonLink>}
+                onSelect={(a) => navigate(a.kind === 'remittance' ? `/remittances?view=${a.refId}` : '/expenses')}
+              />
             </motion.div>
           </motion.div>
         </div>
