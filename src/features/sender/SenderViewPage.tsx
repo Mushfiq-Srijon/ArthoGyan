@@ -70,12 +70,12 @@ export function SenderViewPage() {
           <ErrorState message="The household summary could not be loaded." onRetry={() => window.location.reload()} />
         </Card>
       ) : !view || !sender ? (
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <Skeleton className="h-64 rounded-card" />
           <Skeleton className="h-64 rounded-card" />
         </div>
       ) : (
-        <motion.div variants={stagger.container} initial="hidden" animate="show" className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <motion.div variants={stagger.container} initial="hidden" animate="show" className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
           <motion.div variants={stagger.item} className="min-w-0 space-y-5">
             <Card className="overflow-hidden">
               <div className="bg-[linear-gradient(140deg,#16337f_0%,#0d2152_70%)] p-5 text-white sm:p-6 dark:bg-[linear-gradient(140deg,#15275a_0%,#0e1a3a_70%)]">

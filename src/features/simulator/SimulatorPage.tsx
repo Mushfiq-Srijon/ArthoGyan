@@ -89,7 +89,7 @@ export function SimulatorPage() {
           />
         </Card>
       ) : (
-        <div className="grid gap-5 xl:grid-cols-[400px_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[400px_minmax(0,1fr)]">
           <div className="xl:sticky xl:top-20 xl:self-start">
             <ScenarioControls sim={sim} />
           </div>
@@ -166,7 +166,7 @@ export function SimulatorPage() {
 
 function SimulatorSkeleton() {
   return (
-    <div className="grid gap-5 xl:grid-cols-[400px_minmax(0,1fr)]" aria-busy="true" aria-label="Loading simulator">
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[400px_minmax(0,1fr)]" aria-busy="true" aria-label="Loading simulator">
       <Card className="space-y-5 p-6">
         <Skeleton className="h-5 w-44" />
         <Skeleton className="h-8 w-full" />

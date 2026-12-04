@@ -147,7 +147,7 @@ export function ExpensesPage() {
             </StatGrid>
           )}
 
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
             <Card className="min-w-0">
               <CardHeader icon={<Receipt />} title={period === 'all' ? 'All expenses' : month(period)} description="Unpaid items first (earliest due), then payments made" />
               <div className="mt-4 flex flex-col gap-3 border-b border-line px-4 pb-4 sm:px-5">

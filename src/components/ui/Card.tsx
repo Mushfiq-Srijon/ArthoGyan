@@ -17,8 +17,8 @@ interface CardHeaderProps {
 
 export function CardHeader({ title, description, action, icon, className, as: H = 'h2', id }: CardHeaderProps) {
   return (
-    <div className={cn('flex items-start justify-between gap-3 px-5 pt-5 sm:px-6', className)}>
-      <div className="flex min-w-0 items-start gap-3">
+    <div className={cn('flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6', className)}>
+      <div className="flex min-w-0 flex-1 basis-56 items-start gap-3">
         {icon && (
           <span className="mt-0.5 grid size-8 shrink-0 place-items-center rounded-[10px] bg-primary-soft text-primary [&>svg]:size-4" aria-hidden>
             {icon}

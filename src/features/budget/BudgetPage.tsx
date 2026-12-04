@@ -122,7 +122,7 @@ function BudgetWorkspace({ period, saved, previous, currency, remittances, expen
   const overBy = summary.overAllocatedBy;
 
   return (
-    <motion.div variants={stagger.container} initial="hidden" animate="show" className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+    <motion.div variants={stagger.container} initial="hidden" animate="show" className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
       <motion.div variants={stagger.item} className="min-w-0">
         <Card>
           <CardHeader
@@ -264,7 +264,7 @@ function BudgetWorkspace({ period, saved, previous, currency, remittances, expen
 
 function BudgetSkeleton() {
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]" aria-busy="true" aria-label="Loading budget">
+    <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_380px]" aria-busy="true" aria-label="Loading budget">
       <Card className="space-y-5 p-6">
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-16 w-full" />

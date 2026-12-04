@@ -30,12 +30,15 @@ export function AnimatedNumber({ value, format, className }: { value: number; fo
       fromRef.current = value;
       return;
     }
+    // Count in coarse steps (e.g. whole taka for minor units) so intermediate frames never show stray decimals.
+    const step = Math.abs(value - fromRef.current) >= 10_000 ? 100 : 1;
     const controls = animate(fromRef.current, value, {
       duration: 0.9,
       ease: [0.16, 1, 0.3, 1],
-      onUpdate: (v) => setDisplay(Math.round(v)),
+      onUpdate: (v) => setDisplay(Math.round(v / step) * step),
       onComplete: () => {
         fromRef.current = value;
+        setDisplay(value);
       },
     });
     return () => controls.stop();

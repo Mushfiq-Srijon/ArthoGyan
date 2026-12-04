@@ -81,7 +81,7 @@ export function DashboardPage() {
               { id: 'sim', label: 'Open simulator', description: 'Test a late or smaller transfer', icon: <FlaskConical />, onSelect: () => navigate('/simulator') },
             ]}
           />
-          <motion.div variants={stagger.container} initial="hidden" animate="show" className="grid gap-5 xl:grid-cols-12">
+          <motion.div variants={stagger.container} initial="hidden" animate="show" className="grid grid-cols-1 gap-5 xl:grid-cols-12">
             <motion.div variants={stagger.item} className="xl:col-span-8">
               <CashflowChart data={dashboard.data.cashflow} />
             </motion.div>
@@ -155,7 +155,7 @@ function DashboardSkeleton() {
   return (
     <div className="space-y-5" aria-busy="true" aria-label="Loading dashboard">
       <SummaryCardsSkeleton />
-      <div className="grid gap-5 xl:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         <Card className="h-80 p-6 xl:col-span-8">
           <Skeleton className="h-5 w-32" />
           <Skeleton className="mt-6 h-56 w-full" />

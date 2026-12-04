@@ -110,7 +110,7 @@ export function AssistantPage() {
           <ErrorState message="Household figures could not be loaded for the assistant." onRetry={() => window.location.reload()} />
         </Card>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
           <Card className="flex h-[min(760px,calc(100dvh-13rem))] min-h-[540px] min-w-0 flex-col overflow-hidden">
             <DemoNotice />
             <div ref={scrollRef} className="scrollbar-thin flex-1 space-y-4 overflow-y-auto p-4 sm:p-5" aria-live="polite">

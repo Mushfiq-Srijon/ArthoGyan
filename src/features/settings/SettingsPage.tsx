@@ -63,7 +63,7 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" description="Household profile, display preferences, notifications, assistant consent and demo data. Changes save automatically unless a section has its own Save button." />
-      <div className="grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <nav aria-label="Settings sections" className="no-print hidden lg:block">
           <ul className="sticky top-24 space-y-0.5">
             {SECTIONS.map((s) => (
@@ -211,9 +211,9 @@ function ProfileSection() {
             <p className="mb-2 flex items-center gap-2 text-[13px] font-medium text-fg">
               <Users className="size-4 text-fg-subtle" aria-hidden /> Household members
             </p>
-            <ul className="grid gap-2 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {household.members.map((m) => (
-                <li key={m.id} className="flex items-center gap-3 rounded-[14px] border border-line p-3">
+                <li key={m.id} className="flex min-w-0 items-center gap-3 rounded-[14px] border border-line p-3">
                   <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-3 text-xs font-semibold text-fg-muted" aria-hidden>
                     {m.name
                       .split(' ')
@@ -226,8 +226,10 @@ function ProfileSection() {
                     <span className="block truncate text-xs text-fg-subtle">
                       {m.relation} · {m.location}
                     </span>
+                    <Badge tone={ROLE[m.role].tone} className="mt-1.5 h-5">
+                      {ROLE[m.role].label}
+                    </Badge>
                   </span>
-                  <Badge tone={ROLE[m.role].tone}>{ROLE[m.role].label}</Badge>
                 </li>
               ))}
             </ul>

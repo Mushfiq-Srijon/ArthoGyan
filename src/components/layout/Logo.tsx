@@ -1,15 +1,18 @@
+import { useId } from 'react';
 import { cn } from '@/lib/cn';
 
 export function LogoMark({ className }: { className?: string }) {
+  // Unique per instance: a shared id would resolve to a copy inside a hidden (display: none) sidebar and not paint.
+  const gradientId = `ag-mark-${useId().replace(/:/g, '')}`;
   return (
     <svg viewBox="0 0 32 32" className={cn('size-8', className)} aria-hidden>
       <defs>
-        <linearGradient id="ag-mark" x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#1e46b8" />
           <stop offset="1" stopColor="#0d2152" />
         </linearGradient>
       </defs>
-      <rect width="32" height="32" rx="9" fill="url(#ag-mark)" />
+      <rect width="32" height="32" rx="9" fill={`url(#${gradientId})`} />
       <path d="M8 22.5 14.2 9h3.6L24 22.5h-3.7l-1.3-3h-6l-1.3 3H8Zm6.2-6h3.6L16 12.2l-1.8 4.3Z" fill="#fff" />
       <circle cx="24.2" cy="8.8" r="2.7" fill="#2dd4bf" />
     </svg>

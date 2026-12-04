@@ -125,7 +125,7 @@ export function ReportsPage() {
             </Card>
           </motion.div>
 
-          <motion.div variants={stagger.item} className="grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <motion.div variants={stagger.item} className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <TrendChart data={r.monthly} rangeLabel={rangeLabel} />
             <CategoryBars totals={r.categories} />
           </motion.div>
@@ -141,7 +141,7 @@ export function ReportsPage() {
                 {r.goals.length === 0 ? (
                   <EmptyState compact icon={<Target />} title="No savings goals" />
                 ) : (
-                  <ul className="grid gap-4 md:grid-cols-2">
+                  <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {r.goals.map((g) => {
                       const p = goalProgress(g, fmt.today);
                       return (
