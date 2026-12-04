@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, CalendarDays, CircleCheck, Plus, Receipt, Send } from 'lucide-react';
+import { ArrowRight, CalendarDays, CircleCheck, FlaskConical, Plus, Receipt, Send, Target } from 'lucide-react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { useQuickActions } from '@/app/QuickActions';
 import { useMarkPaid } from '@/features/expenses/hooks';
@@ -15,7 +15,7 @@ import { obligationState } from '@/lib/finance/ledger';
 import { useDashboard } from './hooks';
 import { SummaryCards, SummaryCardsSkeleton } from './SummaryCards';
 import { CashflowChart } from './CashflowChart';
-import { ActivityCard, InsightCard, PendingTransfersCard, UpcomingObligationsCard } from './Panels';
+import { ActivityCard, InsightCard, PendingTransfersCard, QuickActionStrip, UpcomingObligationsCard } from './Panels';
 import { buildPlanningInsight } from './insight';
 
 function greeting() {
@@ -31,7 +31,7 @@ export function DashboardPage() {
   const dashboard = useDashboard(fmt.thisMonth);
   const cash = useCashPosition();
   const navigate = useNavigate();
-  const { openRemittance, openExpense } = useQuickActions();
+  const { openRemittance, openExpense, openGoal } = useQuickActions();
   const markPaid = useMarkPaid();
 
   const insight = useMemo(() => {
@@ -62,16 +62,6 @@ export function DashboardPage() {
             {fmt.date(fmt.today, 'long')} · figures in {fmt.currency}
           </span>
         }
-        actions={
-          <>
-            <Button variant="secondary" leftIcon={<Receipt className="size-4" />} onClick={() => openExpense()}>
-              Add expense
-            </Button>
-            <Button leftIcon={<Send className="size-4" />} onClick={() => openRemittance()}>
-              Add transfer
-            </Button>
-          </>
-        }
       />
 
       {dashboard.isError ? (
@@ -83,13 +73,35 @@ export function DashboardPage() {
       ) : (
         <div className="space-y-5">
           <SummaryCards data={dashboard.data} />
+          <QuickActionStrip
+            actions={[
+              { id: 'transfer', label: 'Add transfer', description: 'Received or expected money', icon: <Send />, onSelect: () => openRemittance() },
+              { id: 'expense', label: 'Add expense', description: 'A bill or purchase', icon: <Receipt />, onSelect: () => openExpense() },
+              { id: 'goal', label: 'Create goal', description: 'Target, date, monthly amount', icon: <Target />, onSelect: () => openGoal() },
+              { id: 'sim', label: 'Open simulator', description: 'Test a late or smaller transfer', icon: <FlaskConical />, onSelect: () => navigate('/simulator') },
+            ]}
+          />
           <motion.div variants={stagger.container} initial="hidden" animate="show" className="grid gap-5 xl:grid-cols-12">
             <motion.div variants={stagger.item} className="xl:col-span-8">
               <CashflowChart data={dashboard.data.cashflow} />
             </motion.div>
             <motion.div variants={stagger.item} className="xl:col-span-4">
               {insight ? (
-                <InsightCard insight={insight} alerts={alerts} />
+                <InsightCard
+                  insight={insight}
+                  alerts={alerts}
+                  action={
+                    <ButtonLink
+                      to={insight.transferId ? `/simulator?transfer=${insight.transferId}` : '/simulator'}
+                      variant="soft"
+                      size="sm"
+                      className="w-full"
+                      leftIcon={<FlaskConical className="size-4" />}
+                    >
+                      Test this in the simulator
+                    </ButtonLink>
+                  }
+                />
               ) : (
                 <Card className="h-full p-6">
                   <Skeleton className="h-5 w-40" />

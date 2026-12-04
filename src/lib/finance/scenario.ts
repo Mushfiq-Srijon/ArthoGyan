@@ -325,13 +325,18 @@ export function explainScenario(
     lines.push(
       scenario.savingsCoveredMinor >= scenario.savingsPlannedMinor
         ? `The planned savings of ${f.money(scenario.savingsPlannedMinor)} can still be set aside.`
-        : `Only ${f.money(scenario.savingsCoveredMinor)} of the planned ${f.money(scenario.savingsPlannedMinor)} savings could be set aside on schedule${sDiff < 0 ? ` (${f.money(Math.abs(sDiff))} less than the baseline)` : ''}.`,
+        : scenario.savingsCoveredMinor === 0
+          ? `The planned savings deposit of ${f.money(scenario.savingsPlannedMinor)} could not be made on schedule because there is no cash on hand on that date.`
+          : `Only ${f.money(scenario.savingsCoveredMinor)} of the planned ${f.money(scenario.savingsPlannedMinor)} savings could be set aside on schedule${sDiff < 0 ? ` (${f.money(Math.abs(sDiff))} less than the baseline)` : ''}.`,
     );
   }
 
   const endDiff = scenario.projectedEndMinor - baseline.projectedEndMinor;
+  const skippedSavings = baseline.savingsCoveredMinor - scenario.savingsCoveredMinor;
   lines.push(
-    `Projected balance on ${f.date(scenario.horizonEnd)}: ${f.money(scenario.projectedEndMinor)}${endDiff !== 0 ? ` (${endDiff > 0 ? '+' : '−'}${f.money(Math.abs(endDiff))} vs baseline)` : ' (same as baseline)'}.`,
+    `Projected balance on ${f.date(scenario.horizonEnd)}: ${f.money(scenario.projectedEndMinor)}${endDiff !== 0 ? ` (${endDiff > 0 ? '+' : '−'}${f.money(Math.abs(endDiff))} vs baseline)` : ' (same as baseline)'}${
+      endDiff > 0 && skippedSavings > 0 ? ' — higher only because the savings deposit was not made, not because the household is better off' : ''
+    }.`,
   );
   return lines;
 }

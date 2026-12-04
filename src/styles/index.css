@@ -214,6 +214,50 @@
   mix-blend-mode: normal;
 }
 
+/* Range slider used by the simulator: filled track up to the thumb, large touch target. */
+.range-input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+}
+.range-input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--primary) 0 var(--fill, 0%), var(--surface-3) var(--fill, 0%) 100%);
+}
+.range-input::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--primary) 0 var(--fill, 0%), var(--surface-3) var(--fill, 0%) 100%);
+}
+.range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: -7px;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 2px solid var(--primary);
+  box-shadow: var(--shadow-sm);
+  transition: transform 150ms ease;
+}
+.range-input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 2px solid var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+.range-input:hover::-webkit-slider-thumb,
+.range-input:active::-webkit-slider-thumb { transform: scale(1.15); }
+.range-input:focus-visible { outline: none; }
+.range-input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px var(--ring); }
+.range-input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 5px var(--ring); }
+
 /* Recharts focus outline cleanup — keyboard focus is handled by our wrappers. */
 .recharts-wrapper *:focus { outline: none; }
 .recharts-tooltip-cursor { fill: var(--surface-3); opacity: 0.6; }

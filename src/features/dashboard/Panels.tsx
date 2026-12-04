@@ -159,6 +159,41 @@ export function ActivityCard({ items, action, onSelect }: { items: ActivityItem[
   );
 }
 
+export interface QuickAction {
+  id: string;
+  label: string;
+  description: string;
+  icon: ReactNode;
+  onSelect: () => void;
+}
+
+/** Dashboard quick actions (blueprint §4.1): add transfer, add expense, create goal, open simulator. */
+export function QuickActionStrip({ actions }: { actions: QuickAction[] }) {
+  return (
+    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Quick actions">
+      {actions.map((a, i) => (
+        <motion.li key={a.id} custom={i} variants={listItem} initial="hidden" animate="show">
+          <motion.button
+            type="button"
+            onClick={a.onSelect}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.98 }}
+            className="group flex h-full w-full items-center gap-3 rounded-card border border-line bg-surface p-3.5 text-left shadow-xs transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-sm"
+          >
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary transition-colors group-hover:bg-primary group-hover:text-primary-fg [&>svg]:size-[18px]" aria-hidden>
+              {a.icon}
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold text-fg">{a.label}</span>
+              <span className="hidden truncate text-xs text-fg-subtle sm:block">{a.description}</span>
+            </span>
+          </motion.button>
+        </motion.li>
+      ))}
+    </ul>
+  );
+}
+
 export function InsightCard({ insight, alerts, action }: { insight: PlanningInsight; alerts: { id: string; tone: 'negative' | 'caution' | 'info'; text: string }[]; action?: ReactNode }) {
   const tones = {
     positive: 'from-positive-soft text-positive',

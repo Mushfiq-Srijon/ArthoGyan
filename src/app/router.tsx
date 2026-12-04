@@ -9,6 +9,9 @@ import { RouteFallback } from './RouteFallback';
 const DashboardPage = lazy(() => import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 const RemittancesPage = lazy(() => import('@/features/remittances/RemittancesPage').then((m) => ({ default: m.RemittancesPage })));
 const ExpensesPage = lazy(() => import('@/features/expenses/ExpensesPage').then((m) => ({ default: m.ExpensesPage })));
+const BudgetPage = lazy(() => import('@/features/budget/BudgetPage').then((m) => ({ default: m.BudgetPage })));
+const SimulatorPage = lazy(() => import('@/features/simulator/SimulatorPage').then((m) => ({ default: m.SimulatorPage })));
+const GoalsPage = lazy(() => import('@/features/goals/GoalsPage').then((m) => ({ default: m.GoalsPage })));
 
 const page = (el: ReactNode) => <Suspense fallback={<RouteFallback />}>{el}</Suspense>;
 
@@ -21,6 +24,9 @@ export const router = createBrowserRouter([
       { path: '/dashboard', element: page(<DashboardPage />) },
       { path: '/remittances', element: page(<RemittancesPage />) },
       { path: '/expenses', element: page(<ExpensesPage />) },
+      { path: '/budget', element: page(<BudgetPage />) },
+      { path: '/simulator', element: page(<SimulatorPage />) },
+      { path: '/goals', element: page(<GoalsPage />) },
     ],
   },
   { path: '*', element: <NotFoundPage /> },

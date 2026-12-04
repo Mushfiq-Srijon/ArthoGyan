@@ -1,0 +1,154 @@
+import { motion } from 'motion/react';
+import { toast } from 'sonner';
+import { FlaskConical, MessageSquareText, Plus, Send } from 'lucide-react';
+import type { Scenario } from '@/types/domain';
+import { PageHeader, stagger } from '@/components/layout/PageHeader';
+import { Button } from '@/components/ui/Button';
+import { Card, CardBody, CardHeader } from '@/components/ui/Card';
+import { TrustLabel } from '@/components/ui/Badge';
+import { Skeleton } from '@/components/ui/Display';
+import { EmptyState, ErrorState } from '@/components/feedback/States';
+import { useQuickActions } from '@/app/QuickActions';
+import { useFormat } from '@/hooks/useHousehold';
+import { useSimulator } from './useSimulator';
+import { ScenarioControls } from './ScenarioControls';
+import { ComparisonPanel, VerdictBanner } from './ComparisonPanel';
+import { BalanceChart } from './BalanceChart';
+import { CashTimeline } from './CashTimeline';
+import { SavedScenarios } from './SavedScenarios';
+
+export function SimulatorPage() {
+  const sim = useSimulator();
+  const { base } = useFormat();
+  const { openRemittance } = useQuickActions();
+
+  function onLoad(s: Scenario) {
+    const ok = sim.load({ ...s.assumptions }, s.assumptions.horizonDays);
+    if (ok) {
+      toast.success(`Loaded “${s.name}”`, { description: 'Recalculated with your current records.' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      toast.error('This scenario cannot be loaded', { description: 'Its transfer is no longer pending (received, cancelled or deleted).' });
+    }
+    return ok;
+  }
+
+  return (
+    <>
+      <PageHeader
+        title="Irregular-income simulator"
+        description="What if the next transfer is late, smaller, or costs more to send? Change the assumptions and see which obligations are still covered — before making a household decision."
+        meta={
+          <>
+            <TrustLabel>Scenario · hypothetical, not a prediction</TrustLabel>
+            <TrustLabel>Calculated by ArthoGyan · not AI</TrustLabel>
+          </>
+        }
+      />
+
+      {sim.isError ? (
+        <Card>
+          <ErrorState message="Household records could not be loaded for the simulator." onRetry={() => window.location.reload()} />
+        </Card>
+      ) : !sim.ready || !sim.baseline || !sim.scenario ? (
+        <SimulatorSkeleton />
+      ) : !sim.transfer ? (
+        <Card>
+          <EmptyState
+            icon={<Send />}
+            title="No expected transfer to test"
+            description={`Every recorded transfer has arrived or been cancelled. Add an expected transfer to see how its timing affects the household. Cash on hand today: ${base(sim.startingBalanceMinor)}.`}
+            action={
+              <Button leftIcon={<Plus className="size-4" />} onClick={() => openRemittance()}>
+                Add expected transfer
+              </Button>
+            }
+          />
+        </Card>
+      ) : (
+        <div className="grid gap-5 xl:grid-cols-[400px_minmax(0,1fr)]">
+          <div className="xl:sticky xl:top-20 xl:self-start">
+            <ScenarioControls sim={sim} />
+          </div>
+          <motion.div variants={stagger.container} initial="hidden" animate="show" className="min-w-0 space-y-5">
+            <motion.div variants={stagger.item}>
+              <VerdictBanner scenario={sim.scenario} isModified={sim.isModified} />
+            </motion.div>
+            <motion.div variants={stagger.item}>
+              <ComparisonPanel baseline={sim.baseline} scenario={sim.scenario} horizon={sim.horizon} />
+            </motion.div>
+            <motion.div variants={stagger.item}>
+              <BalanceChart baseline={sim.baseline} scenario={sim.scenario} isModified={sim.isModified} />
+            </motion.div>
+            <motion.div variants={stagger.item}>
+              <Card>
+                <CardHeader
+                  icon={<MessageSquareText />}
+                  title="What changes, in plain language"
+                  description={<TrustLabel>Deterministic explanation generated from the numbers above</TrustLabel>}
+                />
+                <CardBody className="pt-3">
+                  {sim.isModified ? (
+                    <ul className="space-y-2.5">
+                      {sim.explanation.map((line, i) => (
+                        <motion.li
+                          key={line}
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: i * 0.05 }}
+                          className="flex gap-2.5 text-[13px] leading-6 text-fg"
+                        >
+                          <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
+                          {line}
+                        </motion.li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="flex items-start gap-2.5 text-[13px] leading-6 text-fg-muted">
+                      <FlaskConical className="mt-1 size-4 shrink-0 text-primary" aria-hidden />
+                      This is the baseline: the transfer arrives on its estimated date with the recorded amount, fee and rate. Choose a quick scenario or move a slider to see
+                      what changes.
+                    </p>
+                  )}
+                </CardBody>
+              </Card>
+            </motion.div>
+            <motion.div variants={stagger.item}>
+              <CashTimeline baseline={sim.baseline} scenario={sim.scenario} isModified={sim.isModified} />
+            </motion.div>
+            <motion.div variants={stagger.item} className="space-y-5">
+              <SavedScenarios
+                transfer={sim.transfer}
+                assumption={sim.assumption!}
+                base={sim.base!}
+                baseline={sim.baseline}
+                scenario={sim.scenario}
+                horizon={sim.horizon}
+                isModified={sim.isModified}
+                onLoad={onLoad}
+              />
+            </motion.div>
+          </motion.div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function SimulatorSkeleton() {
+  return (
+    <div className="grid gap-5 xl:grid-cols-[400px_minmax(0,1fr)]" aria-busy="true" aria-label="Loading simulator">
+      <Card className="space-y-5 p-6">
+        <Skeleton className="h-5 w-44" />
+        <Skeleton className="h-8 w-full" />
+        <Skeleton className="h-6 w-full" />
+        <Skeleton className="h-6 w-full" />
+        <Skeleton className="h-24 w-full" />
+      </Card>
+      <div className="space-y-5">
+        <Skeleton className="h-24 rounded-card" />
+        <Skeleton className="h-80 rounded-card" />
+      </div>
+    </div>
+  );
+}
