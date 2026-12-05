@@ -16,9 +16,11 @@ export function useSaveExpense() {
     mutationFn: ({ id, input }: { id?: string; input: ExpenseInput }) => (id ? services.expenses.update(id, input) : services.expenses.create(input)),
     onSuccess: async (e, vars) => {
       await invalidate();
-      toast.success(vars.id ? 'Expense updated' : 'Expense added', { description: `${e.title} · ${e.status === 'paid' ? 'paid' : 'planned obligation'}` });
+      toast.success(vars.id ? 'Bill changed' : 'Bill saved', {
+        description: e.status === 'paid' ? `${e.title}: marked as paid and taken off the money available now.` : `${e.title}: added to “Bills due soon”. Press “Paid” when you pay it.`,
+      });
     },
-    onError: () => toast.error('The expense could not be saved', { description: 'Nothing was changed. Please try again.' }),
+    onError: () => toast.error('The bill could not be saved', { description: 'Nothing was changed. Please try again.' }),
   });
 }
 
@@ -28,9 +30,9 @@ export function useDeleteExpense() {
     mutationFn: (id: string) => services.expenses.remove(id),
     onSuccess: async () => {
       await invalidate();
-      toast.success('Expense deleted');
+      toast.success('Bill deleted', { description: 'All totals have been updated.' });
     },
-    onError: () => toast.error('The expense could not be deleted'),
+    onError: () => toast.error('The bill could not be deleted', { description: 'Nothing was changed. Please try again.' }),
   });
 }
 
@@ -42,6 +44,7 @@ export function useMarkPaid() {
     onSuccess: async (_e, { expense }) => {
       await invalidate();
       toast.success(`${expense.title} marked as paid`, {
+        description: 'Pressed by mistake? Press Undo.',
         action: {
           label: 'Undo',
           onClick: async () => {

@@ -16,8 +16,11 @@ export function useSaveRemittance() {
       id ? services.remittances.update(id, input) : services.remittances.create(input),
     onSuccess: async (r, vars) => {
       await invalidate();
-      toast.success(vars.id ? 'Transfer updated' : 'Transfer added', {
-        description: `${r.senderLabel} · ${r.status === 'received' ? 'counted as received cash' : 'kept separate from available cash'}`,
+      toast.success(vars.id ? 'Transfer changed' : 'Transfer saved', {
+        description:
+          r.status === 'received'
+            ? `${r.senderLabel}: it is now counted in “Money available now” on your Dashboard.`
+            : `${r.senderLabel}: shown as “still coming”. It will be counted when you mark it Received.`,
       });
     },
     onError: () => toast.error('The transfer could not be saved', { description: 'Nothing was changed. Please try again.' }),
@@ -30,7 +33,7 @@ export function useDeleteRemittance() {
     mutationFn: (id: string) => services.remittances.remove(id),
     onSuccess: async () => {
       await invalidate();
-      toast.success('Transfer deleted');
+      toast.success('Transfer deleted', { description: 'All totals have been updated.' });
     },
     onError: () => toast.error('The transfer could not be deleted'),
   });

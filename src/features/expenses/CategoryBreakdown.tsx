@@ -28,7 +28,7 @@ export function CategoryBreakdown({ totals, periodLabel, activeCategory, onSelec
     <Card className="flex h-full flex-col">
       <CardHeader icon={<ChartPie />} title="By category" id="cat-title" description={`Paid and planned · ${periodLabel} · ${currency}`} />
       {sum === 0 ? (
-        <EmptyState compact icon={<ChartPie />} title="No expenses in this period" description="Add an expense or choose another month." />
+        <EmptyState compact icon={<ChartPie />} title="No bills in this month" description="Add a bill, or choose another month above." />
       ) : (
         <div className="flex flex-1 flex-col gap-4 p-5 pt-3 sm:flex-row sm:items-center xl:flex-col xl:items-stretch">
           <div className="relative mx-auto h-48 w-48 shrink-0" role="img" aria-labelledby="cat-title" aria-describedby="cat-desc">

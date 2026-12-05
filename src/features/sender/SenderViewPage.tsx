@@ -51,8 +51,9 @@ export function SenderViewPage() {
   return (
     <>
       <PageHeader
-        title="Family member abroad view"
-        description="A preview of what a sender sees: the household’s upcoming needs around their transfer, and how a different amount or date would affect them. No individual transactions or balances history are shown."
+        title="Family abroad view"
+        description="What a family member working abroad would see: the bills coming up around their next transfer, and what changes if they send later or less."
+        help="family"
         meta={
           <>
             <TrustLabel>Read-only preview</TrustLabel>

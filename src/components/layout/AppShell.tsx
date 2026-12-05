@@ -23,8 +23,8 @@ export function DemoBanner() {
       <div className="mx-auto flex max-w-[1360px] items-center justify-center gap-2 px-4 py-1.5 text-center text-xs sm:px-6">
         <FlaskConical className="size-3.5 shrink-0 text-[#5eead4]" aria-hidden />
         <p>
-          <span className="font-semibold">Demo mode</span>
-          <span className="opacity-80"> · fictional household and sample data. No real accounts, transfers or AI provider are connected.</span>
+          <span className="font-semibold">Demo</span>
+          <span className="opacity-80"> · You are viewing a sample family. Nothing here is real money, and no bank or AI service is connected.</span>
         </p>
       </div>
     </div>

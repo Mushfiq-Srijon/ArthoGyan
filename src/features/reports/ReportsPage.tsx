@@ -48,7 +48,8 @@ export function ReportsPage() {
     <>
       <PageHeader
         title="Reports"
-        description="Review income, spending, transfers and savings over time. Every figure reconciles with the dashboard and is calculated from the same records."
+        description="See money in, money out, transfers and savings over 3, 6 or 12 months. You can print the report or save it as a file."
+        help="reports"
         meta={
           <>
             <TrustLabel>Sample data</TrustLabel>

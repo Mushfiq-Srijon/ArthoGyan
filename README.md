@@ -36,20 +36,20 @@ frontend env files.
 
 ## 3-minute demo script
 
-1. **Landing → “Explore the demo household”** (or **Demo entry** at `/login`). No real sign-in exists.
-2. **Overview** — available balance (received transfers minus paid expenses), income received vs **still expected**,
-   upcoming obligations, recent activity, cash-flow chart and a rule-based planning insight.
-3. **Remittances** — Karim’s transfer is **Delayed** and kept separate from received cash. Open it to see sent vs received
-   amounts, fee and the *illustrative* exchange rate.
-4. **Expenses** — recurring obligations, unpaid vs paid, category breakdown and filters.
-5. **Simulator** — choose **“2 weeks late”** or **“Late and smaller”**. Rent now falls due before the money arrives:
-   baseline vs scenario, day-by-day cash chart, timeline and a plain-language explanation. Save two scenarios and tick
-   them to compare.
-6. **“Save & ask assistant”** — agree to the consent note; the mock assistant explains the saved scenario, separating
+1. **Home → “Get started”** (or **Sign in** at `/login` → “Open the demo family”). No real sign-in exists.
+   Show **“How to use this app”** to open the User Guide.
+2. **Dashboard** — the “Your family today” sentence, the getting-started steps, the “What do you want to do?” buttons,
+   money available now vs **still coming**, bills due soon, recent activity and the money in/out chart.
+3. **Money from abroad** — Karim’s transfer is **Delayed** and kept out of money available now. Open it to see sent vs
+   received amounts, fee and the *illustrative* exchange rate. “Add money from abroad” is a four-step form.
+4. **Bills & expenses** — regular monthly bills, paid vs not paid yet, category breakdown and filters.
+5. **What-if check** — press **“2 weeks late”** or **“Late and smaller”**. Rent now falls due before the money arrives:
+   normal plan vs what if, day-by-day chart, timeline and a plain-language explanation. Save two situations to compare.
+6. **“Save & ask assistant”** — agree to the consent note; the mock assistant explains the saved situation, separating
    facts (calculated by ArthoGyan) from suggestions, assumptions and missing information.
-7. Finish on **Budget** (plan vs actual, projected remainder) or **Savings goals** (adjust a goal that falls short).
+7. Finish on **Monthly plan** or **Savings goals** (adjust a goal that falls short).
 
-Use **Profile menu → Reset demo data** (or Settings → Privacy & data) to restore the original household at any time.
+Use **Settings → Privacy & data → Reset demo data** (or the phone menu) to restore the original family at any time.
 
 ---
 
@@ -57,21 +57,39 @@ Use **Profile menu → Reset demo data** (or Settings → Privacy & data) to res
 
 | Route | Screen | Highlights |
 | --- | --- | --- |
-| `/` | Landing | Product story, live mini simulator, light/dark |
-| `/login` | Demo entry | “Explore demo” — clearly not real authentication |
-| `/dashboard` | Overview | Summary cards, cash flow (3/6/12 months), obligations, pending transfers, activity, insight, quick actions |
-| `/remittances` | Remittances | Search, status/date filters, sort, add/edit/delete with confirmation, detail panel, sent vs received, fees, FX source |
-| `/expenses` | Expenses & obligations | Month/category/status filters, recurring flag, mark paid with undo, category chart |
-| `/budget` | Budget planner | Month stepper, live allocation totals, over-allocation warning (values never auto-changed), plan vs actual, projected remainder formula |
-| `/simulator` | Irregular-income simulator | Delay, amount, fee and assumed FX rate; presets; baseline vs scenario; daily cash chart; timeline; explanation; saved scenarios and comparison |
+| `/` | Home | Welcome, who it is for, feature cards, how it works, help, FAQ, trust and support |
+| `/help` | User guide | Searchable step-by-step manual: “Know your screen” diagram, 13 topics, FAQ, problems & solutions |
+| `/login` | Sign in | “Open the demo family” — clearly not real authentication; explains how accounts will work |
+| `/dashboard` | Dashboard | Plain-language summary, getting-started steps, service buttons, summary cards, bills due soon, money still coming, 30-day check, money in/out chart, activity |
+| `/remittances` | Money from abroad | Search, status/date filters, sort, four-step add/edit form, delete with confirmation, detail panel, sent vs received, fees, rate source |
+| `/expenses` | Bills & expenses | Month/category/status filters, regular bills, mark paid with undo, category chart |
+| `/budget` | Monthly plan | Month stepper, live totals, over-allocation warning (values never auto-changed), plan vs actual, money left at month end |
+| `/simulator` | What-if check | Ready-made situations, delay and amount controls, fee/exchange rate under “More options”, normal plan vs what if, daily chart, timeline, explanation, saved situations and comparison |
 | `/goals` | Savings goals | Create/edit/archive/delete, contributions, progress, feasibility with user-chosen adjustments |
-| `/assistant` | AI planning assistant (mock) | Consent, context panel, example prompts, structured answers, history, loading/error/retry |
-| `/reports` | Reports | 3/6/12-month range, trend, categories, remittance history, goals, rule-based summary, **CSV export** and **print** |
-| `/sender-view` | Family member abroad view | Read-only household needs around the sender’s transfer with a timing/amount what-if |
-| `/settings` | Settings | Profile, theme, number/date/currency format, notifications, assistant consent, JSON export, demo reset |
+| `/assistant` | Ask the assistant (mock) | Consent, context panel, example prompts, structured answers, history, loading/error/retry |
+| `/reports` | Reports | 3/6/12-month range, trend, categories, remittance history, goals, written summary, **CSV export** and **print** |
+| `/sender-view` | Family abroad view | Read-only household needs around the sender’s transfer with a timing/amount what-if |
+| `/settings` | Settings | Family profile, **text size**, theme, number/date/currency format, alerts, assistant consent, JSON export, demo reset |
 
-Global shell: collapsible sidebar (desktop), drawer + bottom tab bar (phones), breadcrumb, **New** menu (add transfer,
-add expense, create goal, run a scenario), notification centre, theme toggle, profile menu and a persistent demo banner.
+Global shell: a labelled **Home** button (to the public homepage) and **Help** button on every screen, a
+Home › Dashboard › Page breadcrumb, sidebar grouped as Everyday / Plan ahead / Understand / Account (desktop),
+menu drawer with page descriptions + bottom tab bar (phones), **New** menu (add money from abroad, add a bill, create a
+goal, check what if), alerts, theme toggle, profile menu and a persistent demo banner.
+
+## Designed for everyday families
+
+The target users are Bangladeshi families who receive money from relatives abroad, including older parents and people
+who mostly use a phone. The interface is built so they do not need anyone to explain it:
+
+* **Plain English** names (“Money from abroad”, “Bills & expenses”, “What-if check”) and short descriptions under menu items.
+* **Help where it is needed:** every page has a “How does this work?” button with three short steps and a link to the
+  matching part of the User Guide; unfamiliar words such as “projected” can be tapped for a one-line meaning.
+* **Most-used actions first:** big, labelled service buttons on the Dashboard; advanced options (fees, exchange rates,
+  reference numbers) are folded away until needed.
+* **Long forms in small steps:** the transfer form is split into four numbered steps with plain error messages.
+* **Clear feedback:** every save says what changed and where to see it; marking a bill paid can be undone; deletes ask first.
+* **Large text option** (Settings or the phone menu), labelled icons, 44 px touch targets, and the answer pinned at the
+  top of the What-if check on phones.
 
 ## User roles
 

@@ -279,11 +279,11 @@ export function explainScenario(
 
   if (!scenario.transferInHorizon) {
     lines.push(
-      `The transfer from ${who} is now assumed to arrive on ${f.date(scenario.transferDate)}, which is after this ${horizonDays}-day window, so it is not counted as available cash here.`,
+      `The transfer from ${who} would now arrive on ${f.date(scenario.transferDate)}, after the ${horizonDays} days shown here, so it is not counted as money you have.`,
     );
   } else if (assumption.delayDays > 0) {
     lines.push(
-      `The transfer from ${who} is now assumed to arrive on ${f.date(scenario.transferDate)}, ${assumption.delayDays} day${assumption.delayDays === 1 ? '' : 's'} later than the baseline date of ${f.date(baseline.transferDate)}.`,
+      `The transfer from ${who} would now arrive on ${f.date(scenario.transferDate)}, ${assumption.delayDays} day${assumption.delayDays === 1 ? '' : 's'} later than normally expected (${f.date(baseline.transferDate)}).`,
     );
   }
 
@@ -293,7 +293,7 @@ export function explainScenario(
   if (newlyBefore.length > 0) {
     const names = newlyBefore.slice(0, 3).map((e) => `${e.label} (${f.date(e.scheduledDate)})`);
     const more = newlyBefore.length > 3 ? ` and ${newlyBefore.length - 3} more` : '';
-    lines.push(`${newlyBefore.length === 1 ? 'One obligation now falls' : `${newlyBefore.length} obligations now fall`} due before the funds arrive: ${names.join(', ')}${more}.`);
+    lines.push(`${newlyBefore.length === 1 ? 'One bill is now due' : `${newlyBefore.length} bills are now due`} before the money arrives: ${names.join(', ')}${more}.`);
   }
 
   const netDiff = scenario.transferNetMinor - baseline.transferNetMinor;
@@ -303,7 +303,7 @@ export function explainScenario(
     if (assumption.feeMinor !== base.feeMinor) reasons.push('a different fee');
     if (assumption.exchangeRate !== base.exchangeRate) reasons.push('an assumed exchange rate');
     lines.push(
-      `With ${reasons.join(', ') || 'these assumptions'}, the household would receive ${f.money(scenario.transferNetMinor)} instead of ${f.money(baseline.transferNetMinor)} (${netDiff > 0 ? '+' : '−'}${f.money(Math.abs(netDiff))}).`,
+      `With ${reasons.join(', ') || 'these assumptions'}, the family would receive ${f.money(scenario.transferNetMinor)} instead of ${f.money(baseline.transferNetMinor)} (${netDiff > 0 ? '+' : '−'}${f.money(Math.abs(netDiff))}).`,
     );
   }
 
@@ -315,9 +315,9 @@ export function explainScenario(
         ? `${first.label} is due on ${f.date(first.scheduledDate)}${scenario.transferInHorizon && first.date < scenario.transferDate ? ' before the transfer arrives' : ''}, so the plan shows a ${tempo}shortfall of up to ${f.money(scenario.shortfallMinor)} (lowest point on ${f.date(scenario.lowestBalanceDate)}).`
         : `The plan shows a shortfall of up to ${f.money(scenario.shortfallMinor)}.`,
     );
-    lines.push(`${scenario.obligationsCovered} of ${scenario.obligationsTotal} obligations can be paid on time from cash on hand${baseline.shortfallMinor === 0 ? `, compared with all ${baseline.obligationsTotal} in the baseline` : ''}.`);
+    lines.push(`${scenario.obligationsCovered} of ${scenario.obligationsTotal} bills can be paid on time from the money you have${baseline.shortfallMinor === 0 ? `, compared with all ${baseline.obligationsTotal} normally` : ''}.`);
   } else {
-    lines.push(`All ${scenario.obligationsTotal} obligations in the next ${horizonDays} days can still be paid on time from cash on hand.`);
+    lines.push(`All ${scenario.obligationsTotal} bills in the next ${horizonDays} days can still be paid on time.`);
   }
 
   if (scenario.savingsPlannedMinor > 0) {
@@ -327,14 +327,14 @@ export function explainScenario(
         ? `The planned savings of ${f.money(scenario.savingsPlannedMinor)} can still be set aside.`
         : scenario.savingsCoveredMinor === 0
           ? `The planned savings deposit of ${f.money(scenario.savingsPlannedMinor)} could not be made on schedule because there is no cash on hand on that date.`
-          : `Only ${f.money(scenario.savingsCoveredMinor)} of the planned ${f.money(scenario.savingsPlannedMinor)} savings could be set aside on schedule${sDiff < 0 ? ` (${f.money(Math.abs(sDiff))} less than the baseline)` : ''}.`,
+          : `Only ${f.money(scenario.savingsCoveredMinor)} of the planned ${f.money(scenario.savingsPlannedMinor)} savings could be set aside on schedule${sDiff < 0 ? ` (${f.money(Math.abs(sDiff))} less than normal)` : ''}.`,
     );
   }
 
   const endDiff = scenario.projectedEndMinor - baseline.projectedEndMinor;
   const skippedSavings = baseline.savingsCoveredMinor - scenario.savingsCoveredMinor;
   lines.push(
-    `Projected balance on ${f.date(scenario.horizonEnd)}: ${f.money(scenario.projectedEndMinor)}${endDiff !== 0 ? ` (${endDiff > 0 ? '+' : '−'}${f.money(Math.abs(endDiff))} vs baseline)` : ' (same as baseline)'}${
+    `Money left on ${f.date(scenario.horizonEnd)}: ${f.money(scenario.projectedEndMinor)}${endDiff !== 0 ? ` (${endDiff > 0 ? '+' : '−'}${f.money(Math.abs(endDiff))} compared with normal)` : ' (same as normal)'}${
       endDiff > 0 && skippedSavings > 0 ? ' — higher only because the savings deposit was not made, not because the household is better off' : ''
     }.`,
   );

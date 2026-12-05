@@ -21,8 +21,8 @@ export function CashTimeline({ baseline, scenario, isModified }: { baseline: Sce
     <Card>
       <CardHeader
         icon={<CalendarRange />}
-        title="Timeline of money in and out"
-        description="Incoming funds are applied before payments due the same day. Overdue items are treated as due today."
+        title="Day by day: money in and bills out"
+        description="Each line shows what happens on that day and how much money is left after it. Late bills are shown as due today."
         action={
           isModified ? (
             <Segmented
@@ -30,8 +30,8 @@ export function CashTimeline({ baseline, scenario, isModified }: { baseline: Sce
               value={which}
               onChange={setWhich}
               options={[
-                { value: 'scenario', label: 'Scenario' },
-                { value: 'baseline', label: 'Baseline' },
+                { value: 'scenario', label: 'What if' },
+                { value: 'baseline', label: 'Normal plan' },
               ]}
             />
           ) : null
@@ -40,7 +40,7 @@ export function CashTimeline({ baseline, scenario, isModified }: { baseline: Sce
       {r.events.length === 0 ? (
         <EmptyState compact icon={<CalendarRange />} title="Nothing scheduled in this window" description="No unpaid obligations or pending transfers fall in the selected period." />
       ) : (
-        <ol className="relative mt-3 px-5 pb-5 sm:px-6" aria-label={`${which === 'scenario' && isModified ? 'Scenario' : 'Baseline'} timeline`}>
+        <ol className="relative mt-3 px-5 pb-5 sm:px-6" aria-label={`${which === 'scenario' && isModified ? 'What if' : 'Normal plan'}: day by day`}>
           <span className="absolute bottom-6 left-[38px] top-2 w-px bg-line sm:left-[42px]" aria-hidden />
           {r.events.map((e, i) => (
             <TimelineRow key={e.id} e={e} i={i} beforeTransfer={beforeIds.has(e.id) && r.transferInHorizon} fmtMoney={base} fmtDate={(d) => date(d, 'day')} />
@@ -90,8 +90,8 @@ function TimelineRow({ e, i, beforeTransfer, fmtMoney, fmtDate }: { e: TimelineE
         <p className="truncate text-[13px] font-medium text-fg">{inflow ? `Transfer from ${e.label}` : e.label}</p>
         <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
           {e.scheduledDate < e.date && !inflow && <span className="text-[11px] font-medium text-negative">Overdue since {fmtDate(e.scheduledDate)}</span>}
-          {e.isTargetTransfer && <Badge tone="primary" className="h-5">Tested transfer</Badge>}
-          {beforeTransfer && !inflow && <Badge tone="info" className="h-5">Due before funds arrive</Badge>}
+          {e.isTargetTransfer && <Badge tone="primary" className="h-5">The transfer you are testing</Badge>}
+          {beforeTransfer && !inflow && <Badge tone="info" className="h-5">Due before the money arrives</Badge>}
           {short && <Badge tone="caution" className="h-5">Short by {fmtMoney(e.amountMinor - e.coveredMinor)}</Badge>}
           {partialSavings && (
             <Badge tone="caution" className="h-5">

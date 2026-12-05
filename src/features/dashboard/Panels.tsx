@@ -24,10 +24,10 @@ export function UpcomingObligationsCard({ items, action, renderRowAction }: { it
   const { money, date, today } = useFormat();
   return (
     <Card className="flex h-full flex-col">
-      <CardHeader icon={<CalendarClock />} title="Upcoming obligations" description="Unpaid items due in the next 3 weeks, including anything overdue" action={action} />
+      <CardHeader icon={<CalendarClock />} title="Bills due soon" description="Bills not paid yet, due in the next 3 weeks or already late. Press ✓ when you pay one." action={action} />
       <CardBody className="flex-1 pt-3">
         {items.length === 0 ? (
-          <EmptyState compact icon={<CalendarClock />} title="Nothing due soon" description="All obligations in the next three weeks are paid." />
+          <EmptyState compact icon={<CalendarClock />} title="No bills due soon" description="Every bill in the next three weeks is paid. Add a bill with “+ New”." />
         ) : (
           <ul className="divide-y divide-line">
             {items.map((e, i) => {
@@ -61,10 +61,10 @@ export function PendingTransfersCard({ items, action }: { items: Remittance[]; a
   const { money, date, today } = useFormat();
   return (
     <Card className="flex h-full flex-col">
-      <CardHeader icon={<Send />} title="Expected transfers" description="Not yet received — kept out of available cash" action={action} />
+      <CardHeader icon={<Send />} title="Money still coming" description="Not arrived yet, so not counted in money available now" action={action} />
       <CardBody className="flex-1 pt-3">
         {items.length === 0 ? (
-          <EmptyState compact icon={<Send />} title="No pending transfers" description="Add an expected transfer to plan around it." />
+          <EmptyState compact icon={<Send />} title="No money expected right now" description="When family abroad says they will send money, add it here to plan around it." />
         ) : (
           <ul className="space-y-3">
             {items.map((r, i) => {
@@ -92,11 +92,11 @@ export function PendingTransfersCard({ items, action }: { items: Remittance[]; a
                   </div>
                   <div className="mt-3 flex items-end justify-between gap-2">
                     <div>
-                      <p className="text-[11px] text-fg-subtle">Sending</p>
+                      <p className="text-[11px] text-fg-subtle">Being sent</p>
                       <p className="tabular text-sm font-medium text-fg">{money(r.sent)}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[11px] text-fg-subtle">Est. to receive</p>
+                      <p className="text-[11px] text-fg-subtle">You should get about</p>
                       <p className="tabular text-sm font-semibold text-fg">{r.received ? money(r.received) : '—'}</p>
                     </div>
                   </div>
@@ -115,7 +115,7 @@ export function ActivityCard({ items, action, onSelect }: { items: ActivityItem[
   const { money, date } = useFormat();
   return (
     <Card className="flex h-full flex-col">
-      <CardHeader icon={<History />} title="Recent activity" description="Latest received transfers and paid expenses" action={action} />
+      <CardHeader icon={<History />} title="Recent activity" description="Latest money received and bills paid. Press one to see it." action={action} />
       <CardBody className="flex-1 pt-3">
         {items.length === 0 ? (
           <EmptyState compact icon={<History />} title="No activity yet" />
@@ -159,41 +159,6 @@ export function ActivityCard({ items, action, onSelect }: { items: ActivityItem[
   );
 }
 
-export interface QuickAction {
-  id: string;
-  label: string;
-  description: string;
-  icon: ReactNode;
-  onSelect: () => void;
-}
-
-/** Dashboard quick actions (blueprint §4.1): add transfer, add expense, create goal, open simulator. */
-export function QuickActionStrip({ actions }: { actions: QuickAction[] }) {
-  return (
-    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Quick actions">
-      {actions.map((a, i) => (
-        <motion.li key={a.id} custom={i} variants={listItem} initial="hidden" animate="show">
-          <motion.button
-            type="button"
-            onClick={a.onSelect}
-            whileHover={{ y: -2 }}
-            whileTap={{ scale: 0.98 }}
-            className="group flex h-full w-full items-center gap-3 rounded-card border border-line bg-surface p-3.5 text-left shadow-xs transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-sm"
-          >
-            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary transition-colors group-hover:bg-primary group-hover:text-primary-fg [&>svg]:size-[18px]" aria-hidden>
-              {a.icon}
-            </span>
-            <span className="min-w-0">
-              <span className="block text-sm font-semibold text-fg">{a.label}</span>
-              <span className="hidden truncate text-xs text-fg-subtle sm:block">{a.description}</span>
-            </span>
-          </motion.button>
-        </motion.li>
-      ))}
-    </ul>
-  );
-}
-
 export function InsightCard({ insight, alerts, action }: { insight: PlanningInsight; alerts: { id: string; tone: 'negative' | 'caution' | 'info'; text: string }[]; action?: ReactNode }) {
   const tones = {
     positive: 'from-positive-soft text-positive',
@@ -206,8 +171,8 @@ export function InsightCard({ insight, alerts, action }: { insight: PlanningInsi
       <CardHeader
         className="relative"
         icon={<Lightbulb />}
-        title="Planning insight"
-        description={<TrustLabel>Rule-based · calculated by ArthoGyan, not AI</TrustLabel>}
+        title="Next 30 days check"
+        description={<TrustLabel>Calculated by ArthoGyan from your records</TrustLabel>}
       />
       <CardBody className="relative flex flex-1 flex-col pt-4">
         <p className={cn('font-display text-[17px] font-semibold leading-6', tones[insight.tone].split(' ')[1])}>{insight.headline}</p>

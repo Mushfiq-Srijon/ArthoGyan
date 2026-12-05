@@ -46,15 +46,15 @@ export function ExpenseFormDialog({ open, onOpenChange, expense }: Props) {
       open={open}
       onOpenChange={onOpenChange}
       icon={<Receipt />}
-      title={expense ? 'Edit expense' : 'Add an expense'}
-      description="Track a bill or purchase. Unpaid items are planned obligations; paid items reduce available cash."
+      title={expense ? 'Change this bill' : 'Add a bill or expense'}
+      description="For example rent, groceries, electricity or school fees. Fields marked * are needed."
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={save.isPending}>
             Cancel
           </Button>
           <Button type="submit" form="expense-form" loading={save.isPending}>
-            {expense ? 'Save changes' : 'Add expense'}
+            {expense ? 'Save changes' : 'Save bill'}
           </Button>
         </>
       }
@@ -85,7 +85,7 @@ export function ExpenseFormDialog({ open, onOpenChange, expense }: Props) {
           name="status"
           render={({ field }) => (
             <div>
-              <p className="mb-1.5 text-[13px] font-medium text-fg">Payment status</p>
+              <p className="mb-1.5 text-[13px] font-medium text-fg">Is it paid?</p>
               <Segmented
                 fullWidth
                 size="md"
@@ -96,7 +96,7 @@ export function ExpenseFormDialog({ open, onOpenChange, expense }: Props) {
                   if (v === 'paid') setValue('paidDate', todayISO());
                 }}
                 options={[
-                  { value: 'unpaid', label: 'Planned / unpaid' },
+                  { value: 'unpaid', label: 'Not paid yet' },
                   { value: 'paid', label: 'Already paid' },
                 ]}
               />
@@ -127,8 +127,8 @@ export function ExpenseFormDialog({ open, onOpenChange, expense }: Props) {
               <Checkbox
                 checked={field.value}
                 onChange={field.onChange}
-                label="This is a recurring commitment"
-                description="Mark rent, tuition, utilities or instalments that repeat on a schedule."
+                label="This repeats regularly"
+                description="Tick this for rent, school fees, bills or loan instalments that come every month."
               />
             )}
           />

@@ -111,11 +111,12 @@ export function ExpensesPage() {
   return (
     <>
       <PageHeader
-        title="Expenses & obligations"
-        description="What the household has paid and what is still planned. Unpaid items are obligations; only paid items reduce available cash."
+        title="Bills & expenses"
+        description="Bills already paid and bills still to pay. Only paid bills reduce the money available now."
+        help="bills"
         actions={
-          <Button leftIcon={<Plus className="size-4" />} onClick={() => openExpense()}>
-            Add expense
+          <Button size="lg" leftIcon={<Plus className="size-4" />} onClick={() => openExpense()}>
+            Add a bill or expense
           </Button>
         }
       />
@@ -135,21 +136,21 @@ export function ExpensesPage() {
           ) : (
             <StatGrid>
               <StatTile icon={<CircleCheck />} tone="positive" label={`Paid · ${month(thisMonth)}`} value={base(stats.paid)} sub={`${stats.paidCount} payment${stats.paidCount === 1 ? '' : 's'} made`} />
-              <StatTile icon={<CalendarClock />} tone="info" label="Still to pay this month" value={base(stats.unpaid)} sub={`${stats.unpaidCount} planned obligation${stats.unpaidCount === 1 ? '' : 's'}`} />
+              <StatTile icon={<CalendarClock />} tone="info" label="Still to pay this month" value={base(stats.unpaid)} sub={`${stats.unpaidCount} bill${stats.unpaidCount === 1 ? '' : 's'} not paid yet`} />
               <StatTile
                 icon={<CircleExclamationPoint />}
                 tone={stats.overdueCount ? 'negative' : 'neutral'}
-                label="Overdue"
+                label="Late bills"
                 value={stats.overdueCount ? base(stats.overdueTotal) : 'None'}
                 sub={stats.overdueCount ? `${stats.overdueCount} item${stats.overdueCount > 1 ? 's' : ''} past due date` : 'Everything due is paid'}
               />
-              <StatTile icon={<Repeat />} tone="primary" label="Recurring commitments" value={base(stats.recurring)} sub={`Scheduled in ${month(thisMonth)}`} />
+              <StatTile icon={<Repeat />} tone="primary" label="Regular monthly bills" value={base(stats.recurring)} sub={`Scheduled in ${month(thisMonth)}`} />
             </StatGrid>
           )}
 
           <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
             <Card className="min-w-0">
-              <CardHeader icon={<Receipt />} title={period === 'all' ? 'All expenses' : month(period)} description="Unpaid items first (earliest due), then payments made" />
+              <CardHeader icon={<Receipt />} title={period === 'all' ? 'All expenses' : month(period)} description="Bills still to pay come first (earliest first), then bills already paid" />
               <div className="mt-4 flex flex-col gap-3 border-b border-line px-4 pb-4 sm:px-5">
                 <div className="flex flex-col gap-3 md:flex-row">
                   <SearchInput value={search} onChange={setSearch} placeholder="Search expenses" label="Search expenses" className="md:flex-1" />
@@ -198,12 +199,12 @@ export function ExpensesPage() {
               ) : filtered.length === 0 ? (
                 <EmptyState
                   icon={<Receipt />}
-                  title={list.length === 0 ? 'No expenses yet' : 'No expenses match these filters'}
-                  description={list.length === 0 ? 'Add rent, groceries or a bill to start planning.' : 'Try another month, category or status.'}
+                  title={list.length === 0 ? 'No bills yet' : 'Nothing matches your search'}
+                  description={list.length === 0 ? 'Press “Add a bill or expense” to add rent, groceries or a school fee.' : 'Try another month or category, or press “Clear filters”.'}
                   action={
                     list.length === 0 ? (
                       <Button leftIcon={<Plus className="size-4" />} onClick={() => openExpense()}>
-                        Add expense
+                        Add a bill or expense
                       </Button>
                     ) : (
                       <Button variant="secondary" onClick={resetFilters}>
@@ -310,9 +311,9 @@ export function ExpensesPage() {
                   <Wallet className="size-4 text-primary" aria-hidden /> How totals work
                 </p>
                 <ul className="mt-2 space-y-1.5 text-xs leading-5 text-fg-muted">
-                  <li>• Paid expenses reduce available cash on their paid date.</li>
-                  <li>• Unpaid items are planned obligations — they appear in the budget and simulator but not in cash spent.</li>
-                  <li>• Every amount is in {currency}; mixed currencies are never added together.</li>
+                  <li>• A bill marked paid is taken off the money available now.</li>
+                  <li>• Bills not paid yet are only planned — they are used in the Monthly plan and the What-if check.</li>
+                  <li>• Every amount is in taka ({currency}).</li>
                 </ul>
               </Card>
             </div>
@@ -323,7 +324,7 @@ export function ExpensesPage() {
       <ConfirmDialog
         open={Boolean(toDelete)}
         onOpenChange={(o) => !o && setToDelete(null)}
-        title="Delete this expense?"
+        title="Delete this bill?"
         loading={del.isPending}
         description={
           toDelete && (

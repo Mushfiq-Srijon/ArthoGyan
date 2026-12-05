@@ -23,19 +23,19 @@ export function BalanceChart({ baseline, scenario, isModified }: { baseline: Sce
     <Card>
       <CardHeader
         icon={<ChartLine />}
-        title="Projected cash, day by day"
+        title="Money on hand, day by day"
         id="balance-title"
         description={`Cash on hand after each transfer and payment · ${currency}`}
       />
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-5 pt-3 sm:px-6">
-        <LegendDot color={scenColor} label={isModified ? 'Scenario' : 'Baseline'} />
-        {isModified && <LegendDot color={colors.muted} label="Baseline" dashed />}
-        <LegendDot color={colors.negative} label="Zero — below means a shortfall" dashed />
+        <LegendDot color={scenColor} label={isModified ? 'What if' : 'Normal plan'} />
+        {isModified && <LegendDot color={colors.muted} label="Normal plan" dashed />}
+        <LegendDot color={colors.negative} label="Zero — below this line, money has run out" dashed />
       </div>
       <div className="h-64 px-2 pb-4 pt-2 sm:h-72 sm:px-4" role="img" aria-labelledby="balance-title" aria-describedby="balance-desc">
         <p id="balance-desc" className="sr-only">
           Scenario balance starts at {base(scenario.startingBalanceMinor)}, lowest {base(scenario.lowestBalanceMinor)} on {date(scenario.lowestBalanceDate)}, ends at{' '}
-          {base(scenario.projectedEndMinor)}. Baseline ends at {base(baseline.projectedEndMinor)}.
+          {base(scenario.projectedEndMinor)}. Normal plan ends at {base(baseline.projectedEndMinor)}.
         </p>
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data} margin={{ top: 12, right: 12, left: 0, bottom: 0 }}>
@@ -74,8 +74,8 @@ export function BalanceChart({ baseline, scenario, isModified }: { baseline: Sce
                   <ChartTooltipCard
                     title={date(String(label))}
                     rows={[
-                      { label: isModified ? 'Scenario' : 'Baseline', value: base(Number(payload.find((p) => p.dataKey === 'scenario')?.value ?? 0)), color: scenColor },
-                      ...(isModified ? [{ label: 'Baseline', value: base(Number(payload.find((p) => p.dataKey === 'baseline')?.value ?? 0)), color: colors.muted, dashed: true }] : []),
+                      { label: isModified ? 'What if' : 'Normal plan', value: base(Number(payload.find((p) => p.dataKey === 'scenario')?.value ?? 0)), color: scenColor },
+                      ...(isModified ? [{ label: 'Normal plan', value: base(Number(payload.find((p) => p.dataKey === 'baseline')?.value ?? 0)), color: colors.muted, dashed: true }] : []),
                     ]}
                   />
                 ) : null

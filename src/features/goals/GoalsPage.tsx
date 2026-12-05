@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Skeleton } from '@/components/ui/Display';
-import { Segmented } from '@/components/ui/Segmented';
+import { ChipFilter } from '@/components/ui/Segmented';
 import { StatGrid, StatTile } from '@/components/ui/StatTile';
 import { ConfirmDialog, EmptyState, ErrorState } from '@/components/feedback/States';
 import { useQuickActions } from '@/app/QuickActions';
@@ -58,7 +58,8 @@ export function GoalsPage() {
     <>
       <PageHeader
         title="Savings goals"
-        description="Set a target, a date and a monthly contribution. ArthoGyan shows progress and whether the plan is realistic — it does not hold money in an account."
+        description="Save for things that matter. Set a target, a date and how much to save each month — ArthoGyan shows if that is enough. It does not keep your money."
+        help="goals"
         actions={
           <Button leftIcon={<Plus className="size-4" />} onClick={() => openGoal()}>
             New goal
@@ -117,15 +118,14 @@ export function GoalsPage() {
             </Card>
           )}
 
-          <Segmented<View>
+          <ChipFilter<View>
             label="Show goals"
-            size="md"
             value={view}
             onChange={setView}
             options={[
-              { value: 'active', label: `In progress (${groups.active.length})` },
-              { value: 'achieved', label: `Reached (${groups.achieved.length})` },
-              { value: 'archived', label: `Archived (${groups.archived.length})` },
+              { value: 'active', label: 'In progress', count: groups.active.length },
+              { value: 'achieved', label: 'Reached', count: groups.achieved.length },
+              { value: 'archived', label: 'Archived', count: groups.archived.length },
             ]}
           />
 

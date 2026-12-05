@@ -10,6 +10,7 @@ const lazyNamed = <K extends string>(load: () => Promise<Record<K, React.Compone
 
 const LandingPage = lazyNamed(() => import('@/features/landing/LandingPage'), 'LandingPage');
 const DemoEntryPage = lazyNamed(() => import('@/features/auth/DemoEntryPage'), 'DemoEntryPage');
+const HelpPage = lazyNamed(() => import('@/features/help/HelpPage'), 'HelpPage');
 const AppLayout = lazyNamed(() => import('./AppLayout'), 'AppLayout');
 const DashboardPage = lazyNamed(() => import('@/features/dashboard/DashboardPage'), 'DashboardPage');
 const RemittancesPage = lazyNamed(() => import('@/features/remittances/RemittancesPage'), 'RemittancesPage');
@@ -28,6 +29,7 @@ const blank = (el: ReactNode) => <Suspense fallback={<div className="min-h-dvh b
 export const router = createBrowserRouter([
   { path: '/', element: blank(<LandingPage />), errorElement: <RouteErrorPage /> },
   { path: '/login', element: blank(<DemoEntryPage />), errorElement: <RouteErrorPage /> },
+  { path: '/help', element: blank(<HelpPage />), errorElement: <RouteErrorPage /> },
   {
     element: blank(<AppLayout />),
     errorElement: <RouteErrorPage />,

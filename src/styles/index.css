@@ -214,6 +214,11 @@
   mix-blend-mode: normal;
 }
 
+/* “Large text” setting: scales the whole interface evenly (text, spacing and touch targets). */
+html.text-large {
+  zoom: 1.12;
+}
+
 /* Range slider used by the simulator: filled track up to the thumb, large touch target. */
 .range-input {
   -webkit-appearance: none;

@@ -8,10 +8,38 @@ import type { ScenarioResult } from '@/lib/finance/scenario';
 import { cn } from '@/lib/cn';
 
 /** Headline result: shortfall or "still covered", animated whenever the outcome changes. */
-export function VerdictBanner({ scenario, isModified }: { scenario: ScenarioResult; isModified: boolean }) {
+export function VerdictBanner({ scenario, isModified, compact }: { scenario: ScenarioResult; isModified: boolean; compact?: boolean }) {
   const { base, date } = useFormat();
   const short = scenario.shortfallMinor > 0;
   const key = `${short}-${scenario.shortfallMinor}-${scenario.obligationsCovered}`;
+  if (compact) {
+    return (
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={key}
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          role="status"
+          className={cn(
+            'flex items-center gap-2.5 rounded-2xl border px-3.5 py-2.5 shadow-md backdrop-blur',
+            short ? 'border-caution/40 bg-caution-soft' : 'border-positive/35 bg-positive-soft',
+          )}
+        >
+          <span className={cn('shrink-0', short ? 'text-caution' : 'text-positive')} aria-hidden>
+            {short ? <TriangleAlert className="size-5" /> : <CircleCheck className="size-5" />}
+          </span>
+          <p className="min-w-0 flex-1 text-[14px] font-semibold leading-5 text-fg">
+            {short ? `Money runs short by ${base(scenario.shortfallMinor)}` : 'Every bill can be paid on time'}
+            <span className="block text-xs font-medium text-fg-muted">
+              {isModified ? 'What if' : 'Normal plan'} · {scenario.obligationsCovered} of {scenario.obligationsTotal} bills on time
+            </span>
+          </p>
+        </motion.div>
+      </AnimatePresence>
+    );
+  }
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
@@ -32,14 +60,14 @@ export function VerdictBanner({ scenario, isModified }: { scenario: ScenarioResu
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 font-display text-[17px] font-semibold leading-6 text-fg">
             {short
-              ? `${isModified ? 'Scenario' : 'Baseline'}: temporary shortfall of up to ${base(scenario.shortfallMinor)}`
-              : `${isModified ? 'Scenario' : 'Baseline'}: every obligation is covered on time`}
-            <TrustLabel>{isModified ? 'Scenario' : 'Baseline'}</TrustLabel>
+              ? `Money would run short by up to ${base(scenario.shortfallMinor)} for a while`
+              : 'Every bill can still be paid on time'}
+            <TrustLabel>{isModified ? 'What if' : 'Normal plan'}</TrustLabel>
           </p>
           <p className="mt-1 text-[13px] leading-5 text-fg-muted">
             {short
-              ? `${scenario.obligationsCovered} of ${scenario.obligationsTotal} obligations can be paid on time. The balance first drops below zero on ${date(scenario.firstShortfallDate ?? scenario.lowestBalanceDate)}.`
-              : `${scenario.obligationsTotal} obligations in the window can be paid from cash on hand on their due dates. Lowest point: ${base(scenario.lowestBalanceMinor)} on ${date(scenario.lowestBalanceDate)}.`}
+              ? `${scenario.obligationsCovered} of ${scenario.obligationsTotal} bills can be paid on time. Money first runs out on ${date(scenario.firstShortfallDate ?? scenario.lowestBalanceDate)}, before the transfer arrives.`
+              : `All ${scenario.obligationsTotal} bills in this period can be paid on their due dates. The lowest point is ${base(scenario.lowestBalanceMinor)} on ${date(scenario.lowestBalanceDate)}.`}
           </p>
         </div>
       </motion.div>
@@ -90,32 +118,32 @@ export function ComparisonPanel({ baseline, scenario, horizon }: { baseline: Sce
       delta: { value: scenario.transferNetMinor - baseline.transferNetMinor, goodWhenPositive: true, format: signed },
     },
     {
-      label: 'Obligations paid on time',
+      label: 'Bills paid on time',
       baseline: `${baseline.obligationsCovered} of ${baseline.obligationsTotal}`,
       scenario: `${scenario.obligationsCovered} of ${scenario.obligationsTotal}`,
       delta: { value: scenario.obligationsCovered - baseline.obligationsCovered, goodWhenPositive: true, format: (n) => `${n > 0 ? '+' : ''}${n}` },
     },
     {
-      label: 'Lowest balance',
+      label: 'Lowest money on hand',
       baseline: `${base(baseline.lowestBalanceMinor)} · ${date(baseline.lowestBalanceDate, 'day')}`,
       scenario: `${base(scenario.lowestBalanceMinor)} · ${date(scenario.lowestBalanceDate, 'day')}`,
       delta: { value: scenario.lowestBalanceMinor - baseline.lowestBalanceMinor, goodWhenPositive: true, format: signed },
     },
     {
-      label: 'Shortfall',
+      label: 'Money missing (shortfall)',
       baseline: baseline.shortfallMinor ? base(baseline.shortfallMinor) : 'None',
       scenario: scenario.shortfallMinor ? base(scenario.shortfallMinor) : 'None',
       delta: { value: scenario.shortfallMinor - baseline.shortfallMinor, goodWhenPositive: false, format: signed },
       emphasis: true,
     },
     {
-      label: 'Savings set aside on schedule',
+      label: 'Savings put aside on time',
       baseline: `${base(baseline.savingsCoveredMinor)} of ${base(baseline.savingsPlannedMinor)}`,
       scenario: `${base(scenario.savingsCoveredMinor)} of ${base(scenario.savingsPlannedMinor)}`,
       delta: { value: scenario.savingsCoveredMinor - baseline.savingsCoveredMinor, goodWhenPositive: true, format: signed },
     },
     {
-      label: `Balance after ${horizon} days`,
+      label: `Money left after ${horizon} days`,
       baseline: base(baseline.projectedEndMinor),
       scenario: base(scenario.projectedEndMinor),
       delta: {
@@ -132,12 +160,12 @@ export function ComparisonPanel({ baseline, scenario, horizon }: { baseline: Sce
 
   return (
     <Card>
-      <CardHeader icon={<Columns2 />} title="Baseline vs scenario" description={`Starting from ${base(baseline.startingBalanceMinor)} available today · next ${horizon} days`} />
+      <CardHeader icon={<Columns2 />} title="Normal plan vs What if" description={`Starting from ${base(baseline.startingBalanceMinor)} you have today · next ${horizon} days`} />
       <div className="px-2 pb-3 pt-3 sm:px-3">
         <div className="hidden grid-cols-[minmax(0,1.3fr)_1fr_1fr_110px] gap-3 px-3 pb-2 text-xs font-medium text-fg-subtle md:grid">
           <span>Measure</span>
-          <span>Baseline</span>
-          <span>Scenario</span>
+          <span>Normal plan</span>
+          <span>What if</span>
           <span className="text-right">Change</span>
         </div>
         <ul className="divide-y divide-line">
@@ -145,11 +173,11 @@ export function ComparisonPanel({ baseline, scenario, horizon }: { baseline: Sce
             <li key={r.label} className={cn('grid gap-x-3 gap-y-1 px-3 py-3 md:grid-cols-[minmax(0,1.3fr)_1fr_1fr_110px] md:items-center', r.emphasis && 'md:bg-surface-2/40')}>
               <span className="text-[13px] font-medium text-fg">{r.label}</span>
               <span className="tabular text-[13px] text-fg-muted">
-                <span className="mr-1.5 text-[11px] text-fg-subtle md:hidden">Baseline</span>
+                <span className="mr-1.5 text-[11px] text-fg-subtle md:hidden">Normal</span>
                 {r.baseline}
               </span>
               <span className="tabular text-[13px] font-semibold text-fg">
-                <span className="mr-1.5 text-[11px] font-normal text-fg-subtle md:hidden">Scenario</span>
+                <span className="mr-1.5 text-[11px] font-normal text-fg-subtle md:hidden">What if</span>
                 {r.scenario}
               </span>
               <span className="md:text-right">{r.delta ? <Delta {...r.delta} /> : null}</span>

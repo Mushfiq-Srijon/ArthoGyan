@@ -96,8 +96,9 @@ export function AssistantPage() {
   return (
     <>
       <PageHeader
-        title="AI planning assistant"
-        description="Ask in plain language. ArthoGyan calculates every number first; the assistant only explains them, separates facts from suggestions and lists its assumptions."
+        title="Ask the assistant"
+        description="Ask a question about your family’s money in simple words. ArthoGyan works out the numbers; the assistant explains them. It never changes your records."
+        help="assistant"
         meta={
           <>
             <TrustLabel>Demo / mock — no AI provider connected</TrustLabel>

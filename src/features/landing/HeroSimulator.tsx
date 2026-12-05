@@ -51,18 +51,18 @@ export function HeroSimulator() {
     <div className="relative rounded-[24px] border border-line bg-surface p-5 shadow-lg sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-primary">Irregular-income simulator</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-primary">What-if check</p>
           <p className="mt-1 font-display text-lg font-semibold text-fg">What if the transfer is late?</p>
         </div>
-        <TrustLabel>Illustrative example</TrustLabel>
+        <TrustLabel>Example</TrustLabel>
       </div>
 
       <div className="mt-5">
         <div className="flex items-center justify-between text-[13px]">
           <label htmlFor={sliderId} className="font-medium text-fg">
-            Transfer delay
+            How many days late?
           </label>
-          <span className="tabular rounded-md bg-surface-2 px-2 py-0.5 font-semibold text-fg">{delay === 0 ? 'On time' : `+${delay} days`}</span>
+          <span className="tabular rounded-md bg-surface-2 px-2 py-0.5 font-semibold text-fg">{delay === 0 ? 'On time' : `${delay} days late`}</span>
         </div>
         <input
           id={sliderId}
@@ -121,12 +121,12 @@ export function HeroSimulator() {
           <p className="text-[13px] leading-5 text-fg">
             {short ? (
               <>
-                <span className="font-semibold">{result.atRisk[0]?.label} is due before the money arrives.</span> Temporary gap of{' '}
-                <span className="tabular font-semibold">{fmt(result.shortfallMinor)}</span> — {result.obligationsCovered} of {result.obligationsTotal} bills paid on time.
+                <span className="font-semibold">{result.atRisk[0]?.label} is due before the money arrives.</span> Money would be short by{' '}
+                <span className="tabular font-semibold">{fmt(result.shortfallMinor)}</span> for a while — {result.obligationsCovered} of {result.obligationsTotal} bills paid on time.
               </>
             ) : (
               <>
-                <span className="font-semibold">All {result.obligationsTotal} bills covered on time.</span> Lowest balance{' '}
+                <span className="font-semibold">All {result.obligationsTotal} bills paid on time.</span> Lowest money on hand{' '}
                 <span className="tabular font-semibold">{fmt(result.lowestBalanceMinor)}</span>.
               </>
             )}

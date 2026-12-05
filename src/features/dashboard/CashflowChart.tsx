@@ -23,9 +23,9 @@ export function CashflowChart({ data }: { data: MonthlyCashflowPoint[] }) {
     <Card className="flex h-full flex-col">
       <CardHeader
         icon={<ChartColumn />}
-        title="Cash flow"
+        title="Money in and out"
         id="cashflow-title"
-        description={`Received income vs paid expenses · ${currency} · last ${range} months`}
+        description={`Money received (green) and bills paid (blue) each month · ${currency} · last ${range} months`}
         action={
           <Segmented
             label="Chart period"
@@ -40,8 +40,8 @@ export function CashflowChart({ data }: { data: MonthlyCashflowPoint[] }) {
         }
       />
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-5 pt-3 sm:px-6">
-        <LegendDot color={colors.income} label={`Income ${base(totalIn, { compact: true })}`} />
-        <LegendDot color={colors.expense} label={`Expenses ${base(totalOut, { compact: true })}`} />
+        <LegendDot color={colors.income} label={`Money in ${base(totalIn, { compact: true })}`} />
+        <LegendDot color={colors.expense} label={`Money out ${base(totalOut, { compact: true })}`} />
         <span className={`text-xs font-semibold ${totalIn - totalOut >= 0 ? 'text-positive' : 'text-negative'}`}>
           Net {totalIn - totalOut >= 0 ? '+' : '−'}
           {base(Math.abs(totalIn - totalOut), { compact: true })}

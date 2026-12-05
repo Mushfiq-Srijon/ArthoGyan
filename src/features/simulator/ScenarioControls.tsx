@@ -8,6 +8,7 @@ import { TrustLabel } from '@/components/ui/Badge';
 import { Input } from '@/components/ui/Form';
 import { Segmented } from '@/components/ui/Segmented';
 import { RemittanceStatusBadge } from '@/components/domain/StatusBadges';
+import { Disclosure, StepHeading } from '@/components/ui/Disclosure';
 import { CountryTag } from '@/components/domain/CountryTag';
 import { useFormat } from '@/hooks/useHousehold';
 import { addDays } from '@/lib/dates';
@@ -85,6 +86,7 @@ function RateInput({ value, onCommit, id }: { value: number; onCommit: (rate: nu
 export function ScenarioControls({ sim }: { sim: SimulatorState }) {
   const { money, base: fmtBase, date, currency, today } = useFormat();
   const ids = { delay: useId(), amount: useId(), fee: useId(), rate: useId() };
+  const [moreOpen, setMoreOpen] = useState(false);
   const { transfer, base, assumption } = sim;
   if (!transfer || !base || !assumption) return null;
 
@@ -99,10 +101,10 @@ export function ScenarioControls({ sim }: { sim: SimulatorState }) {
     <Card>
       <CardHeader
         icon={<SlidersHorizontal />}
-        title="Scenario assumptions"
-        description="Change one thing or several. Nothing here edits your records."
+        title="Choose a situation"
+        description="Try different situations. Nothing here changes your real records."
         action={
-          <Button size="xs" variant="ghost" leftIcon={<RotateCcw className="size-3.5" />} onClick={sim.reset} disabled={!sim.isModified}>
+          <Button size="sm" variant="secondary" leftIcon={<RotateCcw className="size-3.5" />} onClick={sim.reset} disabled={!sim.isModified}>
             Reset
           </Button>
         }
@@ -110,7 +112,9 @@ export function ScenarioControls({ sim }: { sim: SimulatorState }) {
       <CardBody className="space-y-6">
         {sim.pending.length > 1 && (
           <fieldset>
-            <legend className="mb-2 text-[13px] font-medium text-fg">Transfer to test</legend>
+            <legend className="mb-3">
+              <StepHeading n={1} title="Which transfer?" />
+            </legend>
             <div role="radiogroup" aria-label="Transfer to test" className="grid gap-2">
               {sim.pending.map((r) => {
                 const active = r.id === transfer.id;
@@ -142,10 +146,10 @@ export function ScenarioControls({ sim }: { sim: SimulatorState }) {
         )}
 
         <div>
-          <p className="mb-2 flex items-center gap-1.5 text-[13px] font-medium text-fg">
-            <Sparkles className="size-3.5 text-primary" aria-hidden /> Quick scenarios
-          </p>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="mb-3">
+            <StepHeading n={sim.pending.length > 1 ? 2 : 1} title="Pick what might happen" />
+          </div>
+          <div className="flex flex-wrap gap-2">
             {PRESETS.map((p) => {
               const active = sim.activePreset === p.id;
               return (
@@ -157,10 +161,11 @@ export function ScenarioControls({ sim }: { sim: SimulatorState }) {
                   aria-label={`${p.label}: ${p.description}`}
                   onClick={() => (active ? sim.reset() : sim.applyPreset(p))}
                   className={cn(
-                    'h-8 rounded-full border px-3 text-[13px] font-medium transition-colors',
+                    'inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-[14px] font-semibold transition-colors',
                     active ? 'border-primary bg-primary text-primary-fg' : 'border-line bg-surface text-fg-muted hover:border-line-strong hover:text-fg',
                   )}
                 >
+                  {active && <Sparkles className="size-3.5" aria-hidden />}
                   {p.label}
                 </motion.button>
               );
@@ -168,13 +173,14 @@ export function ScenarioControls({ sim }: { sim: SimulatorState }) {
           </div>
         </div>
 
+        <StepHeading n={sim.pending.length > 1 ? 3 : 2} title="Or set it yourself" />
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
-            <label htmlFor={ids.delay} className="flex items-center gap-1.5 text-[13px] font-medium text-fg">
-              <CalendarClock className="size-3.5 text-fg-subtle" aria-hidden /> Arrival delay
+            <label htmlFor={ids.delay} className="flex items-center gap-1.5 text-[14px] font-medium text-fg">
+              <CalendarClock className="size-4 text-fg-subtle" aria-hidden /> How many days late?
             </label>
             <span className={cn('tabular text-[13px] font-semibold', assumption.delayDays > 0 ? 'text-caution' : 'text-fg')}>
-              {assumption.delayDays === 0 ? 'On estimated date' : `+${assumption.delayDays} day${assumption.delayDays === 1 ? '' : 's'}`}
+              {assumption.delayDays === 0 ? 'Not late' : `${assumption.delayDays} day${assumption.delayDays === 1 ? '' : 's'} late`}
             </span>
           </div>
           <Range
@@ -188,17 +194,17 @@ export function ScenarioControls({ sim }: { sim: SimulatorState }) {
             ariaValueText={`${assumption.delayDays} days late, arriving ${date(arrival)}`}
           />
           <p className="mt-1.5 text-xs text-fg-subtle">
-            Assumed arrival <span className="font-medium text-fg">{date(arrival)}</span> · estimated date {date(baselineDate)}
+            Money would arrive <span className="font-medium text-fg">{date(arrival)}</span> · normally expected {date(baselineDate)}
             {transfer.status === 'delayed' && transfer.originalExpectedDate && ` (originally ${date(transfer.originalExpectedDate)})`}
           </p>
         </div>
 
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
-            <label htmlFor={ids.amount} className="flex items-center gap-1.5 text-[13px] font-medium text-fg">
-              <Percent className="size-3.5 text-fg-subtle" aria-hidden /> Amount sent
+            <label htmlFor={ids.amount} className="flex items-center gap-1.5 text-[14px] font-medium text-fg">
+              <Percent className="size-4 text-fg-subtle" aria-hidden /> How much is sent?
             </label>
-            <span className={cn('tabular text-[13px] font-semibold', pct < 100 ? 'text-caution' : pct > 100 ? 'text-positive' : 'text-fg')}>{pct}% of expected</span>
+            <span className={cn('tabular text-[13px] font-semibold', pct < 100 ? 'text-caution' : pct > 100 ? 'text-positive' : 'text-fg')}>{pct}% of the usual amount</span>
           </div>
           <Range
             id={ids.amount}
@@ -215,6 +221,7 @@ export function ScenarioControls({ sim }: { sim: SimulatorState }) {
           </div>
         </div>
 
+        <Disclosure open={moreOpen} onToggle={() => setMoreOpen((v) => !v)} label="More options" hint="Change the sending fee or the exchange rate">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor={ids.fee} className="mb-1.5 flex items-center gap-1.5 text-[13px] font-medium text-fg">
@@ -225,7 +232,7 @@ export function ScenarioControls({ sim }: { sim: SimulatorState }) {
           </div>
           <div>
             <label htmlFor={ids.rate} className="mb-1.5 flex flex-wrap items-center gap-1.5 text-[13px] font-medium text-fg">
-              FX rate ({sentCur} → {currency}) <TrustLabel>Assumption</TrustLabel>
+              Exchange rate ({sentCur} → {currency}) <TrustLabel>Your guess</TrustLabel>
             </label>
             <RateInput id={ids.rate} value={assumption.exchangeRate} onCommit={(v) => sim.update({ exchangeRate: v })} />
             <p id={`${ids.rate}-hint`} className="mt-1.5 text-xs text-fg-subtle">
@@ -234,14 +241,15 @@ export function ScenarioControls({ sim }: { sim: SimulatorState }) {
             </p>
           </div>
         </div>
+        </Disclosure>
 
         <div className="rounded-2xl border border-line bg-surface-2/60 p-4">
-          <p className="text-xs text-fg-muted">Household would receive</p>
+          <p className="text-[13px] text-fg-muted">The family would receive about</p>
           <p className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
             <span className="tabular font-display text-xl font-bold text-fg">{fmtBase(net)}</span>
             {net !== baseNet && (
               <span className={cn('tabular text-xs font-semibold', net < baseNet ? 'text-caution' : 'text-positive')}>
-                {fmtBase(net - baseNet, { signed: true })} vs expected
+                {fmtBase(net - baseNet, { signed: true })} compared with normal
               </span>
             )}
           </p>
@@ -251,9 +259,9 @@ export function ScenarioControls({ sim }: { sim: SimulatorState }) {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-[13px] font-medium text-fg">Planning window</span>
+          <span className="text-[14px] font-medium text-fg">Look ahead</span>
           <Segmented<`${Horizon}`>
-            label="Planning window"
+            label="How far ahead to look"
             value={`${sim.horizon}`}
             onChange={(v) => sim.setHorizon(Number(v) as Horizon)}
             options={[

@@ -96,11 +96,12 @@ export function RemittancesPage() {
   return (
     <>
       <PageHeader
-        title="Remittances"
-        description="Every transfer sent to the household. Received money counts as cash; expected and delayed transfers stay separate until they arrive."
+        title="Money from abroad"
+        description="Every transfer (remittance) sent to the family. Money that has arrived is counted; money still coming or late is shown separately until it arrives."
+        help="money"
         actions={
-          <Button leftIcon={<Plus className="size-4" />} onClick={() => openRemittance()}>
-            Add transfer
+          <Button size="lg" leftIcon={<Plus className="size-4" />} onClick={() => openRemittance()}>
+            Add money from abroad
           </Button>
         }
       />
@@ -119,17 +120,17 @@ export function RemittancesPage() {
             </div>
           ) : (
             <StatGrid>
-              <StatTile icon={<ArrowDownLeft />} tone="positive" label={`Received · ${month(thisMonth)}`} value={base(stats.received)} sub={`${stats.receivedCount} transfer${stats.receivedCount === 1 ? '' : 's'} counted as cash`} />
-              <StatTile icon={<Wallet />} tone="info" label="Still expected" value={base(stats.pendingTotal)} sub={`${stats.pendingCount} pending · estimates, not cash`} />
-              <StatTile icon={<Hourglass />} tone="caution" label="Delayed" value={`${stats.delayed} transfer${stats.delayed === 1 ? '' : 's'}`} sub="Later than originally expected" />
-              <StatTile icon={<Receipt />} tone="neutral" label="Fees paid (all received)" value={stats.fees[0] ?? '—'} sub={stats.fees.slice(1).join(' · ') || 'Shown in each sending currency'} />
+              <StatTile icon={<ArrowDownLeft />} tone="positive" label={`Received in ${month(thisMonth)}`} value={base(stats.received)} sub={`${stats.receivedCount} transfer${stats.receivedCount === 1 ? '' : 's'} — counted as money you have`} />
+              <StatTile icon={<Wallet />} tone="info" label="Still coming" value={base(stats.pendingTotal)} sub={`${stats.pendingCount} transfer${stats.pendingCount === 1 ? '' : 's'} — not counted until it arrives`} />
+              <StatTile icon={<Hourglass />} tone="caution" label="Late" value={`${stats.delayed} transfer${stats.delayed === 1 ? '' : 's'}`} sub="Later than first expected" />
+              <StatTile icon={<Receipt />} tone="neutral" label="Sending fees paid" value={stats.fees[0] ?? '—'} sub={stats.fees.slice(1).join(' · ') || 'In the currency it was sent in'} />
             </StatGrid>
           )}
 
           <Card>
             <div className="flex flex-col gap-3 border-b border-line p-4 sm:p-5">
               <div className="flex flex-col gap-3 md:flex-row">
-                <SearchInput value={search} onChange={setSearch} placeholder="Search sender, country, reference or note" label="Search transfers" className="md:flex-1" />
+                <SearchInput value={search} onChange={setSearch} placeholder="Search by name, country or note" label="Search transfers" className="md:flex-1" />
                 <div className="grid grid-cols-2 gap-3 md:flex">
                   <CompactSelect
                     label="Filter by month"
@@ -175,12 +176,12 @@ export function RemittancesPage() {
             ) : filtered.length === 0 ? (
               <EmptyState
                 icon={<Send />}
-                title={list.length === 0 ? 'No transfers yet' : 'No transfers match these filters'}
-                description={list.length === 0 ? 'Add the first transfer the household received or is expecting.' : 'Try another status, month or search term.'}
+                title={list.length === 0 ? 'No money recorded yet' : 'Nothing matches your search'}
+                description={list.length === 0 ? 'Press “Add money from abroad” to record money that arrived or is still coming.' : 'Try a different word, or press “Clear filters” to see everything again.'}
                 action={
                   list.length === 0 ? (
                     <Button leftIcon={<Plus className="size-4" />} onClick={() => openRemittance()}>
-                      Add transfer
+                      Add money from abroad
                     </Button>
                   ) : (
                     <Button

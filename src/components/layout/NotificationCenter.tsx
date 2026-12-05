@@ -62,10 +62,14 @@ export function NotificationCenter() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        className="relative grid size-10 place-items-center rounded-control text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg data-[state=open]:bg-surface-2 data-[state=open]:text-fg"
-        aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+        className="relative flex h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-control text-[10px] font-semibold text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg data-[state=open]:bg-surface-2 data-[state=open]:text-fg sm:h-10"
+        aria-label={unread ? `Alerts, ${unread} unread` : 'Alerts'}
+        title="Alerts"
       >
-        <Bell className="size-[18px]" />
+        <Bell className="size-[18px]" aria-hidden />
+        <span className="sm:hidden" aria-hidden>
+          Alerts
+        </span>
         <AnimatePresence>
           {unread > 0 && (
             <motion.span
@@ -84,7 +88,7 @@ export function NotificationCenter() {
       <PopoverContent className="w-[min(380px,calc(100vw-24px))] overflow-hidden">
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <div>
-            <p className="text-sm font-semibold text-fg">Notifications</p>
+            <p className="text-sm font-semibold text-fg">Alerts</p>
             <p className="text-xs text-fg-subtle">{unread ? `${unread} unread` : 'You’re all caught up'}</p>
           </div>
           {unread > 0 && (
@@ -97,8 +101,8 @@ export function NotificationCenter() {
           {items.length === 0 ? (
             <div className="flex flex-col items-center px-6 py-10 text-center">
               <BellOff className="size-6 text-fg-subtle" aria-hidden />
-              <p className="mt-2 text-sm font-medium text-fg">No notifications</p>
-              <p className="mt-1 text-xs text-fg-subtle">Overdue bills, delayed transfers and goal reminders will appear here.</p>
+              <p className="mt-2 text-sm font-medium text-fg">No alerts right now</p>
+              <p className="mt-1 text-xs text-fg-subtle">Late bills, delayed money from abroad and goal reminders will appear here.</p>
             </div>
           ) : (
             <ul>
@@ -144,7 +148,7 @@ export function NotificationCenter() {
           )}
         </div>
         <div className="flex items-center justify-between border-t border-line bg-surface-2/50 px-4 py-2.5 text-[11px] text-fg-subtle">
-          <span>In-app only · no messages are sent in Round 1</span>
+          <span>Shown here only · no SMS or email is sent</span>
           {hasSettings && (
             <button
               type="button"

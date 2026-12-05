@@ -59,12 +59,13 @@ export function SimulatorPage() {
   return (
     <>
       <PageHeader
-        title="Irregular-income simulator"
-        description="What if the next transfer is late, smaller, or costs more to send? Change the assumptions and see which obligations are still covered — before making a household decision."
+        title="What-if check"
+        description="What if the next transfer comes late, or is smaller than usual? Pick a situation and see which bills can still be paid on time. Nothing here changes your records."
+        help="whatif"
         meta={
           <>
-            <TrustLabel>Scenario · hypothetical, not a prediction</TrustLabel>
-            <TrustLabel>Calculated by ArthoGyan · not AI</TrustLabel>
+            <TrustLabel>A test only — not a prediction</TrustLabel>
+            <TrustLabel>Worked out by ArthoGyan, not AI</TrustLabel>
           </>
         }
       />
@@ -79,22 +80,26 @@ export function SimulatorPage() {
         <Card>
           <EmptyState
             icon={<Send />}
-            title="No expected transfer to test"
-            description={`Every recorded transfer has arrived or been cancelled. Add an expected transfer to see how its timing affects the household. Cash on hand today: ${base(sim.startingBalanceMinor)}.`}
+            title="No money is expected right now"
+            description={`All recorded money from abroad has already arrived (or was cancelled). Add money that is still coming to check what happens if it is late. Money you have today: ${base(sim.startingBalanceMinor)}.`}
             action={
               <Button leftIcon={<Plus className="size-4" />} onClick={() => openRemittance()}>
-                Add expected transfer
+                Add money that is coming
               </Button>
             }
           />
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-[400px_minmax(0,1fr)]">
+          {/* On phones and tablets the answer comes first, so it is visible right after picking a situation. */}
+          <div className="sticky top-[4.5rem] z-20 xl:hidden">
+            <VerdictBanner scenario={sim.scenario} isModified={sim.isModified} compact />
+          </div>
           <div className="xl:sticky xl:top-20 xl:self-start">
             <ScenarioControls sim={sim} />
           </div>
           <motion.div variants={stagger.container} initial="hidden" animate="show" className="min-w-0 space-y-5">
-            <motion.div variants={stagger.item}>
+            <motion.div variants={stagger.item} className="hidden xl:block">
               <VerdictBanner scenario={sim.scenario} isModified={sim.isModified} />
             </motion.div>
             <motion.div variants={stagger.item}>
@@ -108,7 +113,7 @@ export function SimulatorPage() {
                 <CardHeader
                   icon={<MessageSquareText />}
                   title="What changes, in plain language"
-                  description={<TrustLabel>Deterministic explanation generated from the numbers above</TrustLabel>}
+                  description={<TrustLabel>Written by ArthoGyan from the numbers above</TrustLabel>}
                   action={
                     <Button size="xs" variant="soft" leftIcon={<Sparkles className="size-3.5" />} loading={save.isPending} onClick={explainWithAssistant}>
                       <span className="hidden sm:inline">{sim.isModified ? 'Save & ask assistant' : 'Ask assistant'}</span>
@@ -135,7 +140,7 @@ export function SimulatorPage() {
                   ) : (
                     <p className="flex items-start gap-2.5 text-[13px] leading-6 text-fg-muted">
                       <FlaskConical className="mt-1 size-4 shrink-0 text-primary" aria-hidden />
-                      This is the baseline: the transfer arrives on its estimated date with the recorded amount, fee and rate. Choose a quick scenario or move a slider to see
+                      This is the normal plan: the transfer arrives on its expected date with the usual amount. Pick a situation such as “2 weeks late” on the left to see
                       what changes.
                     </p>
                   )}

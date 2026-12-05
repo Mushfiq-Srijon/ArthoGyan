@@ -21,14 +21,16 @@ import { formatDate, formatMoney } from '@/lib/format';
 import { downloadFile } from '@/lib/download';
 import { SCOPE_META, SCOPE_ORDER } from '@/features/assistant/facts';
 import { cn } from '@/lib/cn';
+import { useTextSize } from '@/app/providers/textSize';
+import { useGettingStarted } from '@/features/dashboard/gettingStarted';
 
 const SECTIONS = [
-  { id: 'profile', label: 'Household profile', icon: Home },
-  { id: 'preferences', label: 'Display & format', icon: Palette },
-  { id: 'notifications', label: 'Notifications', icon: Bell },
-  { id: 'assistant', label: 'AI assistant', icon: Sparkles },
+  { id: 'profile', label: 'Family profile', icon: Home },
+  { id: 'preferences', label: 'Display & text size', icon: Palette },
+  { id: 'notifications', label: 'Alerts', icon: Bell },
+  { id: 'assistant', label: 'Assistant', icon: Sparkles },
   { id: 'data', label: 'Privacy & data', icon: ShieldCheck },
-  { id: 'about', label: 'About this build', icon: Info },
+  { id: 'about', label: 'About this version', icon: Info },
 ] as const;
 
 const ROLE: Record<HouseholdRole, { label: string; tone: 'primary' | 'info' | 'neutral' }> = {
@@ -56,13 +58,18 @@ export function SettingsPage() {
 
   useEffect(() => {
     if (!hash) return;
-    const t = window.setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+    // Wait for the page entrance (and the shell's scroll-to-top) to finish before jumping to the section.
+    const t = window.setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 450);
     return () => window.clearTimeout(t);
   }, [hash]);
 
   return (
     <>
-      <PageHeader title="Settings" description="Household profile, display preferences, notifications, assistant consent and demo data. Changes save automatically unless a section has its own Save button." />
+      <PageHeader
+        title="Settings"
+        description="Make the app comfortable for you: bigger text, light or dark colours, alerts and your data. Changes save automatically."
+        help="settings"
+      />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
         <nav aria-label="Settings sections" className="no-print hidden lg:block">
           <ul className="sticky top-24 space-y-0.5">
@@ -80,16 +87,16 @@ export function SettingsPage() {
           <ProfileSection />
           <PreferencesSection settings={settings} set={set} />
 
-          <Section id="notifications" icon={<Bell />} title="Notifications" description="In-app notifications only — Round 1 has no email, SMS or push channel.">
-            <Switch label="Overdue bills" description="When an unpaid obligation passes its due date." checked={settings.notifications.overdueBills} onCheckedChange={(v) => set({ notifications: { ...settings.notifications, overdueBills: v } })} />
-            <Switch label="Bills due soon" description="Obligations due in the next three days." checked={settings.notifications.upcomingBills} onCheckedChange={(v) => set({ notifications: { ...settings.notifications, upcomingBills: v } })} />
+          <Section id="notifications" icon={<Bell />} title="Alerts" description="Shown inside the app only — no SMS or email is sent.">
+            <Switch label="Late bills" description="When a bill is not paid by its due date." checked={settings.notifications.overdueBills} onCheckedChange={(v) => set({ notifications: { ...settings.notifications, overdueBills: v } })} />
+            <Switch label="Bills due soon" description="Bills due in the next three days." checked={settings.notifications.upcomingBills} onCheckedChange={(v) => set({ notifications: { ...settings.notifications, upcomingBills: v } })} />
             <Switch
-              label="Transfer updates"
-              description="Delayed transfers, transfers expected soon and recent arrivals."
+              label="Money from abroad"
+              description="When money is late, arriving soon, or has just arrived."
               checked={settings.notifications.remittanceUpdates}
               onCheckedChange={(v) => set({ notifications: { ...settings.notifications, remittanceUpdates: v } })}
             />
-            <Switch label="Savings goal reminders" description="When a goal’s contribution no longer reaches its date." checked={settings.notifications.goalReminders} onCheckedChange={(v) => set({ notifications: { ...settings.notifications, goalReminders: v } })} />
+            <Switch label="Savings goal reminders" description="When your monthly saving is not enough to reach a goal on time." checked={settings.notifications.goalReminders} onCheckedChange={(v) => set({ notifications: { ...settings.notifications, goalReminders: v } })} />
             {(settings.dismissedNotificationIds.length > 0 || settings.readNotificationIds.length > 0) && (
               <Button variant="ghost" size="sm" onClick={() => set({ dismissedNotificationIds: [], readNotificationIds: [] })}>
                 Restore dismissed notifications
@@ -97,7 +104,7 @@ export function SettingsPage() {
             )}
           </Section>
 
-          <Section id="assistant" icon={<Sparkles />} title="AI assistant" description="Consent and the context shared by default. No AI provider is connected in Round 1.">
+          <Section id="assistant" icon={<Sparkles />} title="Assistant" description="Your agreement and what the assistant may use. In this version the assistant gives demo answers only.">
             <Switch
               label="I agree to share selected figures with the assistant"
               description="Required before asking a question. Turning this off stops the assistant from answering until you agree again."
@@ -128,7 +135,7 @@ export function SettingsPage() {
 
           <DataSection />
 
-          <Section id="about" icon={<Info />} title="About this build" description="What is real and what is simulated in Hackathon Round 1.">
+          <Section id="about" icon={<Info />} title="About this version" description="What is real and what is only a demonstration.">
             <dl className="grid gap-3 text-[13px] sm:grid-cols-2">
               {[
                 ['Status', 'Frontend complete; backend and live AI integration pending.'],
@@ -165,12 +172,13 @@ function ProfileSection() {
     }
   }, [household]);
 
-  const nameErr = name.trim().length < 2 ? 'Enter a household name' : name.length > 50 ? 'Keep it under 50 characters' : undefined;
-  const cityErr = city.trim().length < 2 ? 'Enter a city or area' : city.length > 60 ? 'Keep it under 60 characters' : undefined;
-  const dirty = household && (name.trim() !== household.name || city.trim() !== household.city);
+  const dirty = Boolean(household && (name.trim() !== household.name || city.trim() !== household.city));
+  // Only judge what the user has typed: no red messages while the saved values are still loading.
+  const nameErr = !dirty ? undefined : name.trim().length < 2 ? 'Enter a family name' : name.length > 50 ? 'Keep it under 50 characters' : undefined;
+  const cityErr = !dirty ? undefined : city.trim().length < 2 ? 'Enter a city or area' : city.length > 60 ? 'Keep it under 60 characters' : undefined;
 
   return (
-    <Section id="profile" icon={<Home />} title="Household profile" description="Collect only what planning needs. All names here are fictional demo values.">
+    <Section id="profile" icon={<Home />} title="Family profile" description="Your family’s name and area. All names here are made-up sample values.">
       {!household ? (
         <Skeleton className="h-32 w-full" />
       ) : (
@@ -182,7 +190,7 @@ function ProfileSection() {
               if (!nameErr && !cityErr && dirty) save.mutate({ name: name.trim(), city: city.trim() });
             }}
           >
-            <Field label="Household name" error={nameErr}>
+            <Field label="Family name" error={nameErr}>
               {(p) => <Input {...p} value={name} onChange={(e) => setName(e.target.value)} />}
             </Field>
             <Field label="City / area" error={cityErr}>
@@ -258,8 +266,22 @@ function PreferencesSection({ settings, set }: { settings: AppSettings; set: (p:
   const { today } = useFormat();
   const sample = { amountMinor: 12_345_650, currency: 'BDT' as const };
   const prefs = { numberLocale: settings.numberLocale, currencyDisplay: settings.currencyDisplay, dateFormat: settings.dateFormat };
+  const [textSize, setTextSize] = useTextSize();
+  const started = useGettingStarted();
   return (
-    <Section id="preferences" icon={<Palette />} title="Display & format" description="How amounts, dates and the interface look. Calculations are unaffected.">
+    <Section id="preferences" icon={<Palette />} title="Display & text size" description="Text size, colours, and how amounts and dates are shown.">
+      <Row label="Text size" hint="Choose “Large” if the text is hard to read. Everything gets a little bigger.">
+        <Segmented
+          label="Text size"
+          size="md"
+          value={textSize}
+          onChange={setTextSize}
+          options={[
+            { value: 'normal', label: 'Normal' },
+            { value: 'large', label: <span className="text-[15px]">Large</span> },
+          ]}
+        />
+      </Row>
       <Row label="Theme" hint="Light is the default. Your choice is remembered on this device.">
         <Segmented
           label="Theme"
@@ -316,9 +338,11 @@ function PreferencesSection({ settings, set }: { settings: AppSettings; set: (p:
           ]}
         />
       </Row>
-      <p className="rounded-xl bg-surface-2/60 px-3 py-2.5 text-xs leading-5 text-fg-muted">
-        Interface language: English. Bangla or bilingual support is a pending product decision; interface text is kept ready for translation.
-      </p>
+      <Row label="Getting-started steps" hint="The short checklist shown at the top of the Dashboard.">
+        <Button variant="secondary" size="sm" onClick={started.restart} disabled={!started.hidden && started.done.length === 0}>
+          {started.hidden ? 'Show them again' : 'Start them again'}
+        </Button>
+      </Row>
     </Section>
   );
 }
@@ -370,9 +394,9 @@ function DataSection() {
       <ConfirmDialog
         open={confirm}
         onOpenChange={setConfirm}
-        title="Reset demo data?"
+        title="Start again with the sample family?"
         tone="primary"
-        confirmLabel="Reset data"
+        confirmLabel="Yes, reset"
         loading={reset.isPending}
         description="Every transfer, expense, budget, goal, scenario and assistant conversation you added or changed will be replaced with the original sample household. This only affects data stored in this browser."
         onConfirm={() => reset.mutate(undefined, { onSettled: () => setConfirm(false) })}

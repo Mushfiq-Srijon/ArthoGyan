@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AnimatePresence, motion } from 'motion/react';
@@ -7,7 +7,8 @@ import type { Remittance, RemittanceStatus } from '@/types/domain';
 import { Dialog } from '@/components/ui/Dialog';
 import { Button } from '@/components/ui/Button';
 import { Field, Input, Select, Textarea } from '@/components/ui/Form';
-import { Segmented } from '@/components/ui/Segmented';
+import { Disclosure, StepHeading } from '@/components/ui/Disclosure';
+import { cn } from '@/lib/cn';
 import { TrustLabel } from '@/components/ui/Badge';
 import { REMITTANCE_STATUS } from '@/components/domain/StatusBadges';
 import { CURRENCY_CODES, ILLUSTRATIVE_RATES_TO_BDT, SENDING_COUNTRIES, countryInfo } from '@/lib/currencies';
@@ -59,45 +60,75 @@ export function RemittanceFormDialog({ open, onOpenChange, remittance }: Props) 
 
   const pending = status === 'expected' || status === 'delayed';
 
+  // Optional details stay folded away unless they already hold values or contain an error.
+  const [showRate, setShowRate] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
+  useEffect(() => {
+    if (open) {
+      setShowRate(Boolean(remittance?.fee || remittance?.exchangeRate));
+      setShowNotes(Boolean(remittance?.reference || remittance?.note));
+    }
+  }, [open, remittance]);
+  const rateOpen = showRate || Boolean(errors.fee || errors.exchangeRate);
+  const notesOpen = showNotes || Boolean(errors.reference || errors.note);
+
   return (
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
       size="lg"
       icon={<Send />}
-      title={remittance ? 'Edit transfer' : 'Add a transfer'}
-      description="Record money sent to the household. Sent and received amounts are kept separate."
+      title={remittance ? 'Change this transfer' : 'Add money from abroad'}
+      description="Follow the four steps. Fields marked * are needed; everything else is optional."
       footer={
         <>
           <Button variant="secondary" onClick={() => onOpenChange(false)} disabled={save.isPending}>
             Cancel
           </Button>
           <Button type="submit" form="remittance-form" loading={save.isPending}>
-            {remittance ? 'Save changes' : 'Add transfer'}
+            {remittance ? 'Save changes' : 'Save transfer'}
           </Button>
         </>
       }
     >
-      <form id="remittance-form" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
+      <form id="remittance-form" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-7">
         <section className="space-y-4">
+          <StepHeading n={1} title="What happened?" />
           <Controller
             control={control}
             name="status"
             render={({ field }) => (
               <div>
-                <p className="mb-1.5 text-[13px] font-medium text-fg">Status</p>
-                <Segmented
-                  fullWidth
-                  size="md"
-                  label="Transfer status"
-                  value={field.value}
-                  onChange={field.onChange}
-                  options={STATUS_ORDER.map((s) => ({ value: s, label: REMITTANCE_STATUS[s].label }))}
-                />
-                <p className="mt-1.5 text-xs text-fg-subtle">{REMITTANCE_STATUS[field.value].description}</p>
+                <div role="radiogroup" aria-label="What happened to this transfer" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {STATUS_ORDER.map((s) => {
+                    const meta = REMITTANCE_STATUS[s];
+                    const active = field.value === s;
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => field.onChange(s)}
+                        className={cn(
+                          'flex h-12 items-center justify-center gap-2 rounded-control border text-[14px] font-semibold transition-colors [&_svg]:size-4',
+                          active ? 'border-primary bg-primary-soft text-primary shadow-xs' : 'border-line bg-surface text-fg-muted hover:border-line-strong hover:text-fg',
+                        )}
+                      >
+                        {meta.icon}
+                        {meta.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="mt-2 rounded-xl bg-surface-2 px-3 py-2 text-[13px] leading-5 text-fg-muted">{REMITTANCE_STATUS[field.value].description}</p>
               </div>
             )}
           />
+        </section>
+
+        <section className="space-y-4">
+          <StepHeading n={2} title="Who sent it?" />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Sender" required error={errors.senderLabel?.message} hint="A label you recognise, e.g. “Karim Rahman”">
               {(p) => <Input {...p} {...register('senderLabel')} placeholder="Who sent it?" autoComplete="off" />}
@@ -124,10 +155,10 @@ export function RemittanceFormDialog({ open, onOpenChange, remittance }: Props) 
           </div>
         </section>
 
-        <section className="space-y-4 rounded-2xl border border-line bg-surface-2/50 p-4">
-          <p className="text-[13px] font-semibold text-fg">Amounts</p>
+        <section className="space-y-4">
+          <StepHeading n={3} title="How much?" />
           <div className="grid gap-4 sm:grid-cols-[1fr_120px]">
-            <Field label="Amount sent" required error={errors.sentAmount?.message}>
+            <Field label="Amount sent" required error={errors.sentAmount?.message} hint="In the money of the country it was sent from">
               {(p) => <Input {...p} {...register('sentAmount')} inputMode="decimal" placeholder="2250" leading={sentCurrency} />}
             </Field>
             <Field label="Currency">
@@ -142,8 +173,19 @@ export function RemittanceFormDialog({ open, onOpenChange, remittance }: Props) 
               )}
             </Field>
           </div>
+          <Field
+            label={pending ? 'Taka you expect to receive' : 'Taka you received'}
+            required={status === 'received'}
+            optional={status !== 'received'}
+            error={errors.receivedAmount?.message}
+            hint={pending ? 'A guess is fine. It is only used for planning and is not counted as money you have.' : 'What actually arrived in taka, after fees.'}
+          >
+            {(p) => <Input {...p} {...register('receivedAmount')} inputMode="decimal" placeholder="72980" leading={base} disabled={status === 'cancelled'} />}
+          </Field>
+
+          <Disclosure open={rateOpen} onToggle={() => setShowRate((v) => !v)} label="Fee and exchange rate" hint="Optional — ArthoGyan can work out the taka amount for you">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Transfer fee" optional error={errors.fee?.message} hint={`Charged in ${sentCurrency}, deducted before conversion`}>
+            <Field label="Transfer fee" optional error={errors.fee?.message} hint={`Charged in ${sentCurrency}, taken before conversion`}>
               {(p) => <Input {...p} {...register('fee')} inputMode="decimal" placeholder="25" leading={sentCurrency} />}
             </Field>
             <Field
@@ -188,15 +230,6 @@ export function RemittanceFormDialog({ open, onOpenChange, remittance }: Props) 
             }
           />
 
-          <Field
-            label={pending ? 'Estimated amount to receive' : 'Amount received'}
-            required={status === 'received'}
-            optional={status !== 'received'}
-            error={errors.receivedAmount?.message}
-            hint={pending ? 'Estimates are used for planning only and never counted as cash.' : 'What actually arrived, after fees and conversion.'}
-          >
-            {(p) => <Input {...p} {...register('receivedAmount')} inputMode="decimal" placeholder="72980" leading={base} disabled={status === 'cancelled'} />}
-          </Field>
           <AnimatePresence initial={false}>
             {computed && status !== 'cancelled' && (
               <motion.div
@@ -223,9 +256,12 @@ export function RemittanceFormDialog({ open, onOpenChange, remittance }: Props) 
               </motion.div>
             )}
           </AnimatePresence>
+          </Disclosure>
         </section>
 
-        <section className="grid gap-4 sm:grid-cols-2">
+        <section className="space-y-4">
+          <StepHeading n={4} title="When?" />
+          <div className="grid gap-4 sm:grid-cols-2">
           <Field
             label={status === 'delayed' ? 'New expected date' : 'Expected date'}
             required
@@ -240,20 +276,23 @@ export function RemittanceFormDialog({ open, onOpenChange, remittance }: Props) 
             </Field>
           )}
           {status === 'delayed' && (
-            <Field label="Originally expected" optional error={errors.originalExpectedDate?.message}>
+            <Field label="First expected on" optional error={errors.originalExpectedDate?.message}>
               {(p) => <Input {...p} type="date" {...register('originalExpectedDate')} />}
             </Field>
           )}
+          </div>
         </section>
 
-        <section className="grid gap-4 sm:grid-cols-[1fr_2fr]">
-          <Field label="Reference" optional error={errors.reference?.message}>
-            {(p) => <Input {...p} {...register('reference')} placeholder="EXH-48655" autoComplete="off" />}
-          </Field>
-          <Field label="Note" optional error={errors.note?.message}>
-            {(p) => <Textarea {...p} {...register('note')} rows={2} placeholder="Anything worth remembering about this transfer" />}
-          </Field>
-        </section>
+        <Disclosure open={notesOpen} onToggle={() => setShowNotes((v) => !v)} label="Reference number and note" hint="Optional — for example the exchange house receipt number">
+          <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
+            <Field label="Reference" optional error={errors.reference?.message}>
+              {(p) => <Input {...p} {...register('reference')} placeholder="EXH-48655" autoComplete="off" />}
+            </Field>
+            <Field label="Note" optional error={errors.note?.message}>
+              {(p) => <Textarea {...p} {...register('note')} rows={2} placeholder="Anything worth remembering about this transfer" />}
+            </Field>
+          </div>
+        </Disclosure>
       </form>
     </Dialog>
   );

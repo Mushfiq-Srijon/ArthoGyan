@@ -1,6 +1,6 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { FlaskConical, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ArrowUpLeft, FlaskConical, House, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { Logo, LogoMark } from './Logo';
 import { NAV_GROUPS, NAV_ITEMS, navItemFor, type NavItem } from './nav';
 import { useHouseholdContext } from '@/hooks/useHousehold';
@@ -10,9 +10,11 @@ interface NavListProps {
   collapsed?: boolean;
   onNavigate?: () => void;
   layoutGroup: string;
+  /** Show the one-line description under each label (phone menu). */
+  detailed?: boolean;
 }
 
-export function NavList({ collapsed, onNavigate, layoutGroup }: NavListProps) {
+export function NavList({ collapsed, onNavigate, layoutGroup, detailed }: NavListProps) {
   const { pathname } = useLocation();
   const active = navItemFor(pathname);
   return (
@@ -26,7 +28,7 @@ export function NavList({ collapsed, onNavigate, layoutGroup }: NavListProps) {
             <ul className="flex flex-col gap-0.5">
               {items.map((item) => (
                 <li key={item.to}>
-                  <NavEntry item={item} active={active?.to === item.to} collapsed={collapsed} onNavigate={onNavigate} layoutGroup={layoutGroup} />
+                  <NavEntry item={item} active={active?.to === item.to} collapsed={collapsed} onNavigate={onNavigate} layoutGroup={layoutGroup} detailed={detailed} />
                 </li>
               ))}
             </ul>
@@ -37,16 +39,31 @@ export function NavList({ collapsed, onNavigate, layoutGroup }: NavListProps) {
   );
 }
 
-function NavEntry({ item, active, collapsed, onNavigate, layoutGroup }: { item: NavItem; active: boolean; collapsed?: boolean; onNavigate?: () => void; layoutGroup: string }) {
+function NavEntry({
+  item,
+  active,
+  collapsed,
+  onNavigate,
+  layoutGroup,
+  detailed,
+}: {
+  item: NavItem;
+  active: boolean;
+  collapsed?: boolean;
+  onNavigate?: () => void;
+  layoutGroup: string;
+  detailed?: boolean;
+}) {
   const Icon = item.icon;
   return (
     <NavLink
       to={item.to}
       onClick={onNavigate}
-      title={collapsed ? item.label : undefined}
+      title={collapsed ? item.label : item.description}
       aria-label={collapsed ? item.label : undefined}
       className={cn(
-        'group relative flex h-10 items-center gap-3 rounded-[11px] text-sm font-medium transition-colors',
+        'group relative flex items-center gap-3 rounded-[11px] text-[14.5px] font-medium transition-colors',
+        detailed ? 'min-h-14 py-2' : 'h-11',
         collapsed ? 'justify-center px-0' : 'px-3',
         active ? 'text-primary' : 'text-fg-muted hover:bg-surface-2 hover:text-fg',
       )}
@@ -62,8 +79,36 @@ function NavEntry({ item, active, collapsed, onNavigate, layoutGroup }: { item: 
         <motion.span layoutId={`nav-bar-${layoutGroup}`} className="absolute -left-3 top-2 bottom-2 w-[3px] rounded-r-full bg-primary" />
       )}
       <Icon className="relative size-[18px] shrink-0 transition-transform group-hover:scale-105" aria-hidden />
-      {!collapsed && <span className="relative truncate">{item.label}</span>}
+      {!collapsed && (
+        <span className="relative min-w-0">
+          <span className="block truncate">{item.label}</span>
+          {detailed && <span className="block truncate text-xs font-normal text-fg-subtle">{item.description}</span>}
+        </span>
+      )}
     </NavLink>
+  );
+}
+
+/** Link back to the public Home page — deliberately different from the Dashboard. */
+export function HomeLink({ collapsed, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
+  return (
+    <Link
+      to="/"
+      onClick={onNavigate}
+      title="Go to the Home page"
+      aria-label={collapsed ? 'Home page' : undefined}
+      className={cn(
+        'flex h-11 items-center gap-3 rounded-[11px] border border-line bg-surface text-[14.5px] font-medium text-fg shadow-xs transition-colors hover:border-primary/40 hover:text-primary',
+        collapsed ? 'justify-center' : 'px-3',
+      )}
+    >
+      <House className="size-[18px] shrink-0" aria-hidden />
+      {!collapsed && (
+        <span className="flex flex-1 items-center justify-between">
+          Home page <ArrowUpLeft className="size-4 text-fg-subtle" aria-hidden />
+        </span>
+      )}
+    </Link>
   );
 }
 
@@ -111,8 +156,9 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
           {collapsed ? <LogoMark /> : <Logo />}
         </NavLink>
       </div>
-      <div className={cn('pb-4', collapsed ? 'px-3' : 'px-4')}>
+      <div className={cn('space-y-2 pb-4', collapsed ? 'px-3' : 'px-4')}>
         <HouseholdCard collapsed={collapsed} />
+        <HomeLink collapsed={collapsed} />
       </div>
       <div className={cn('scrollbar-thin min-h-0 flex-1 overflow-y-auto pb-4', collapsed ? 'px-3' : 'px-4')}>
         <NavList collapsed={collapsed} layoutGroup="desktop" />
@@ -123,7 +169,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
             <p className="flex items-center gap-1.5 text-xs font-semibold text-caution">
               <FlaskConical className="size-3.5" aria-hidden /> Demo workspace
             </p>
-            <p className="mt-1 text-xs leading-4 text-fg-muted">Fictional household and sample figures for Hackathon Round 1.</p>
+            <p className="mt-1 text-xs leading-4 text-fg-muted">A sample family with made-up figures. Nothing here is real money.</p>
           </div>
         )}
         <button

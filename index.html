@@ -9,11 +9,12 @@
     <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)" />
     <title>ArthoGyan — Remittance & Household Financial Planning</title>
     <script>
-      // Apply the saved theme before first paint to avoid a flash. Light is the default.
+      // Apply the saved theme and text size before first paint to avoid a flash. Light and normal text are the defaults.
       (function () {
         try {
           var t = localStorage.getItem('arthogyan-theme');
           if (t === 'dark') document.documentElement.classList.add('dark');
+          if (localStorage.getItem('arthogyan-text-size') === 'large') document.documentElement.classList.add('text-large');
         } catch (e) {}
       })();
     </script>

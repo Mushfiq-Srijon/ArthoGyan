@@ -6,6 +6,7 @@ import { Card, CardBody, CardHeader } from '@/components/ui/Card';
 import { TrustLabel } from '@/components/ui/Badge';
 import { AnimatedNumber } from '@/components/ui/Display';
 import { useFormat } from '@/hooks/useHousehold';
+import { Term } from '@/components/help/HelpHint';
 import { cn } from '@/lib/cn';
 import { ALLOCATION_KINDS } from './allocation';
 
@@ -98,8 +99,11 @@ export function ProjectionCard({ summary }: { summary: BudgetSummary }) {
   return (
     <Card className="overflow-hidden">
       <div className={cn('px-5 pb-5 pt-5 sm:px-6', positive ? 'bg-gradient-to-b from-positive-soft to-transparent' : 'bg-gradient-to-b from-caution-soft to-transparent')}>
-        <p className="flex flex-wrap items-center gap-2 text-[13px] font-medium text-fg-muted">
-          Projected month-end remainder <TrustLabel>Projected</TrustLabel>
+        <p className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-fg">
+          Money left at the end of {month(s.period)}
+          <span className="text-[13px] font-medium text-fg-muted">
+            (<Term k="projected">projected</Term>)
+          </span>
         </p>
         <AnimatedNumber
           value={s.projectedRemainder}

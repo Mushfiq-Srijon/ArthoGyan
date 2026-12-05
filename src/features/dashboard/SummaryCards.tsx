@@ -57,7 +57,7 @@ function Metric({ label, period, value, icon: Icon, tone, footer, spark }: Metri
       <Card className="group flex h-full flex-col p-5 transition-shadow hover:shadow-sm">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[13px] font-medium text-fg-muted">{label}</p>
+            <p className="text-[15px] font-semibold text-fg">{label}</p>
             <p className="mt-0.5 text-xs text-fg-subtle">{period}</p>
           </div>
           <span className={cn('grid size-9 place-items-center rounded-[11px] transition-transform group-hover:scale-105', toneCls)} aria-hidden>
@@ -87,7 +87,7 @@ export function SummaryCards({ data }: { data: DashboardSummary }) {
           <div className="pointer-events-none absolute -right-10 -top-12 size-44 rounded-full bg-[#2dd4bf]/15 blur-2xl" aria-hidden />
           <div className="relative flex items-start justify-between gap-3">
             <div>
-              <p className="text-[13px] font-medium text-white/80">Available household balance</p>
+              <p className="text-[15px] font-semibold text-white/90">Money available now</p>
               <p className="mt-0.5 text-xs text-white/55">As of {date(data.asOf)}</p>
             </div>
             <span className="grid size-9 place-items-center rounded-[11px] bg-white/10 text-[#5eead4]" aria-hidden>
@@ -95,14 +95,14 @@ export function SummaryCards({ data }: { data: DashboardSummary }) {
             </span>
           </div>
           <AnimatedNumber value={data.availableBalance.amountMinor} format={(n) => base(n)} className="relative mt-4 font-display text-[30px] font-bold leading-none tracking-tight" />
-          <p className="relative mt-3 border-t border-white/10 pt-3 text-xs leading-5 text-white/70">
-            Received transfers minus paid expenses. Expected transfers ({base(data.incomeExpected.amountMinor)} this month) are not included.
+          <p className="relative mt-3 border-t border-white/10 pt-3 text-[13px] leading-5 text-white/75">
+            Money that has arrived, minus bills already paid. Money still coming ({base(data.incomeExpected.amountMinor)}) is not counted until it arrives.
           </p>
         </div>
       </motion.div>
 
       <Metric
-        label="Income received"
+        label="Received this month"
         period={monthLabel}
         value={data.incomeReceived.amountMinor}
         icon={ArrowDownLeft}
@@ -110,13 +110,13 @@ export function SummaryCards({ data }: { data: DashboardSummary }) {
         spark={incomeSpark}
         footer={
           <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-            <span className="font-semibold text-info">+{base(data.incomeExpected.amountMinor)}</span> still expected
-            <TrustLabel>Expected ≠ received</TrustLabel>
+            <span className="font-semibold text-info">+{base(data.incomeExpected.amountMinor)}</span> still coming
+            <TrustLabel>Not counted yet</TrustLabel>
           </span>
         }
       />
       <Metric
-        label="Expenses paid"
+        label="Paid this month"
         period={monthLabel}
         value={data.expensesPaid.amountMinor}
         icon={ArrowUpRight}
@@ -124,13 +124,13 @@ export function SummaryCards({ data }: { data: DashboardSummary }) {
         spark={expenseSpark}
         footer={
           <span>
-            <span className="font-semibold text-fg">{base(data.obligationsUnpaid.amountMinor)}</span> of planned obligations still unpaid this month
+            <span className="font-semibold text-fg">{base(data.obligationsUnpaid.amountMinor)}</span> in bills still to pay this month
           </span>
         }
       />
       <Metric
-        label="Planned savings"
-        period={`${monthLabel} budget`}
+        label="Savings this month"
+        period={`From your ${monthLabel} plan`}
         value={data.plannedSavings?.amountMinor ?? 0}
         icon={PiggyBank}
         tone="savings"
@@ -142,7 +142,7 @@ export function SummaryCards({ data }: { data: DashboardSummary }) {
                 ` · ${Math.round((data.savingsSetAside.amountMinor / data.plannedSavings.amountMinor) * 100)}% of plan`}
             </span>
           ) : (
-            <span>No budget set for this month yet.</span>
+            <span>No monthly plan yet. Make one in “Monthly plan”.</span>
           )
         }
       />

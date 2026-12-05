@@ -35,9 +35,10 @@ export function BudgetPage() {
   return (
     <>
       <PageHeader
-        title="Budget planner"
-        description="Plan the month: how much income to expect, and how to split it between essentials, flexible spending and savings. Totals update as you type."
-        meta={<TrustLabel>Figures in {fmt.currency} · planning only, no money is moved</TrustLabel>}
+        title="Monthly plan"
+        description="Decide how this month’s money will be used: essentials, other spending and savings. Totals update as you type."
+        help="plan"
+        meta={<TrustLabel>Amounts in taka · planning only, no money is moved</TrustLabel>}
         actions={<MonthStepper value={period} onChange={setPeriod} min={shiftMonth(fmt.thisMonth, -11)} max={shiftMonth(fmt.thisMonth, 3)} />}
       />
       {error ? (

@@ -1,15 +1,19 @@
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { HelpHint } from '@/components/help/HelpHint';
+import type { HelpTopicId } from '@/features/help/content';
 
 interface PageHeaderProps {
   title: string;
   description?: ReactNode;
   actions?: ReactNode;
   meta?: ReactNode;
+  /** Shows a “How does this work?” hint linked to this guide topic. */
+  help?: HelpTopicId;
 }
 
-export function PageHeader({ title, description, actions, meta }: PageHeaderProps) {
+export function PageHeader({ title, description, actions, meta, help }: PageHeaderProps) {
   useDocumentTitle(title);
   return (
     <motion.header
@@ -20,8 +24,13 @@ export function PageHeader({ title, description, actions, meta }: PageHeaderProp
     >
       <div className="min-w-0">
         <h1 className="text-2xl font-bold leading-tight text-fg sm:text-[28px]">{title}</h1>
-        {description && <p className="mt-1.5 max-w-2xl text-sm leading-6 text-fg-muted">{description}</p>}
-        {meta && <div className="mt-3 flex flex-wrap items-center gap-2">{meta}</div>}
+        {description && <p className="mt-1.5 max-w-2xl text-[15px] leading-6 text-fg-muted">{description}</p>}
+        {(help || meta) && (
+          <div className="no-print mt-3 flex flex-wrap items-center gap-2">
+            {help && <HelpHint topic={help} />}
+            {meta}
+          </div>
+        )}
       </div>
       {actions && <div className="no-print flex flex-wrap items-center gap-2">{actions}</div>}
     </motion.header>
