@@ -25,7 +25,7 @@ export function MobileDrawer({ open, onOpenChange }: { open: boolean; onOpenChan
     <>
       <Sheet open={open} onOpenChange={onOpenChange} side="left" title="All pages" hideHeader widthClass="max-w-[320px]">
         <div className="flex h-full flex-col">
-          <div className="flex h-16 items-center px-5">
+          <div className="flex h-20 shrink-0 items-center px-5 pt-2">
             <Logo />
           </div>
           <div className="space-y-2 px-4 pb-4">

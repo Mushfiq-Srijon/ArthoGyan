@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { ArrowRight, CircleCheck, House, LayoutDashboard, Lightbulb, MapPin, MessageCircleQuestion, Search, Wrench, X } from 'lucide-react';
+import { ArrowRight, CircleCheck, House, LayoutDashboard, Lightbulb, MapPin, Menu, MessageCircleQuestion, Search, Wrench, X } from 'lucide-react';
 import { PublicHeader } from '@/components/layout/PublicHeader';
 import { Accordion } from '@/components/help/Accordion';
-import { ButtonLink } from '@/components/ui/Button';
+import { Button, ButtonLink } from '@/components/ui/Button';
+import { Sheet } from '@/components/ui/Dialog';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { cn } from '@/lib/cn';
 import { FAQ, HELP_TOPICS, PROBLEMS, type HelpTopic } from './content';
@@ -25,12 +26,50 @@ export function HelpPage() {
   useDocumentTitle('User guide');
   const { hash } = useLocation();
   const [query, setQuery] = useState('');
+  const [contentsOpen, setContentsOpen] = useState(false);
   const q = query.trim();
 
   const topics = useMemo(() => HELP_TOPICS.filter((t) => matches(q, t.title, t.what, t.why, t.where, t.steps, t.tips)), [q]);
   const faq = useMemo(() => FAQ.filter((f) => matches(q, f.q, f.a)), [q]);
   const problems = useMemo(() => PROBLEMS.filter((p) => matches(q, p.problem, p.solution)), [q]);
   const nothing = topics.length === 0 && faq.length === 0 && problems.length === 0;
+  const sectionIds = useMemo(
+    () => [...(!q ? ['screen'] : []), ...topics.map((topic) => topic.id), ...(faq.length ? ['faq'] : []), ...(problems.length ? ['problems'] : [])],
+    [q, topics, faq.length, problems.length],
+  );
+  const tocItems = useMemo(
+    () => [
+      ...(!q ? [{ id: 'screen', label: 'Know your screen' }] : []),
+      ...topics.map((topic) => ({ id: topic.id, label: topic.title })),
+      ...(faq.length ? [{ id: 'faq', label: 'Common questions' }] : []),
+      ...(problems.length ? [{ id: 'problems', label: 'Problems & solutions' }] : []),
+    ],
+    [q, topics, faq.length, problems.length],
+  );
+  const [activeSection, setActiveSection] = useState(sectionIds[0] ?? '');
+
+  useEffect(() => {
+    const ids = new Set(sectionIds);
+    const requestedId = hash.slice(1);
+    setActiveSection(ids.has(requestedId) ? requestedId : sectionIds[0] ?? '');
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleSections = entries.filter((entry) => entry.isIntersecting);
+        if (visibleSections.length > 0) {
+          setActiveSection(visibleSections[0].target.id);
+        }
+      },
+      { rootMargin: '-20% 0px -70% 0px' },
+    );
+
+    sectionIds.forEach((id) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
+
+    return () => observer.disconnect();
+  }, [hash, sectionIds]);
 
   useEffect(() => {
     // Start at the top unless a specific topic was requested (e.g. /help#money).
@@ -93,22 +132,29 @@ export function HelpPage() {
           </div>
         </section>
 
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[230px_minmax(0,1fr)]">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 px-4 py-6 sm:gap-10 sm:px-6 sm:py-10 lg:grid-cols-[230px_minmax(0,1fr)]">
           <nav aria-label="Guide contents" className="hidden lg:block">
-            <div className="sticky top-24">
+            <div className="sticky top-24 flex max-h-[calc(100dvh-7rem)] flex-col">
               <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-fg-subtle">Contents</p>
-              <ul className="space-y-0.5">
-                {!q && <TocLink href="#screen" label="Know your screen" />}
-                {topics.map((t) => (
-                  <TocLink key={t.id} href={`#${t.id}`} label={t.title} />
+              <ul className="scrollbar-thin min-h-0 space-y-0.5 overflow-y-auto pr-1">
+                {tocItems.map((item) => (
+                  <TocLink key={item.id} href={`#${item.id}`} label={item.label} active={activeSection === item.id} />
                 ))}
-                {faq.length > 0 && <TocLink href="#faq" label="Common questions" />}
-                {problems.length > 0 && <TocLink href="#problems" label="Problems & solutions" />}
               </ul>
             </div>
           </nav>
 
-          <div className="min-w-0 space-y-12">
+          <div className="min-w-0 space-y-8 sm:space-y-12">
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={<Menu className="size-4" />}
+              className="w-full justify-start lg:hidden"
+              onClick={() => setContentsOpen(true)}
+            >
+              Contents
+            </Button>
+
             {nothing && (
               <div className="rounded-card border border-line bg-surface p-8 text-center">
                 <p className="text-lg font-semibold text-fg">Nothing found for “{q}”</p>
@@ -168,14 +214,39 @@ export function HelpPage() {
           </div>
         </div>
       </main>
+      <Sheet open={contentsOpen} onOpenChange={setContentsOpen} title="Guide contents" description="Jump to a section in the User Guide." side="left">
+        <nav aria-label="Guide contents" className="p-4">
+          <ul className="space-y-0.5">
+            {tocItems.map((item) => (
+              <TocLink
+                key={item.id}
+                href={`#${item.id}`}
+                label={item.label}
+                active={activeSection === item.id}
+                onNavigate={() => setContentsOpen(false)}
+              />
+            ))}
+          </ul>
+        </nav>
+      </Sheet>
     </div>
   );
 }
 
-function TocLink({ href, label }: { href: string; label: string }) {
+function TocLink({ href, label, active, onNavigate }: { href: string; label: string; active: boolean; onNavigate?: () => void }) {
   return (
     <li>
-      <a href={href} className="block rounded-[10px] px-3 py-2 text-[14px] font-medium text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg">
+      <a
+        href={href}
+        onClick={onNavigate}
+        aria-current={active ? 'location' : undefined}
+        className={cn(
+          'block rounded-[10px] px-3 py-2 text-[14px] font-medium transition-colors',
+          active
+            ? 'bg-primary-soft text-primary shadow-sm ring-1 ring-primary/20'
+            : 'text-fg-muted hover:bg-surface-2 hover:text-fg',
+        )}
+      >
         {label}
       </a>
     </li>

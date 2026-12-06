@@ -118,10 +118,10 @@ export function LandingPage() {
                 For families who receive money from abroad
               </motion.p>
               <motion.h1 variants={fadeUp} className="text-balance mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-fg sm:text-5xl lg:text-[54px]">
-                Plan your family’s money — <span className="text-primary">even when the transfer is late.</span>
+                Plan your household around remittances <span className="text-primary">even when the transfer is late.</span>
               </motion.h1>
               <motion.p variants={fadeUp} className="mt-5 max-w-xl text-[17px] leading-8 text-fg-muted sm:text-lg">
-                Keep money from abroad, bills and savings in one place. See early if money could run short — and what to do about it.
+                Track money sent from abroad, household bills, and savings in one place. See early if a delayed or smaller transfer could leave you short, and compare what to do about it.
               </motion.p>
               <motion.div variants={fadeUp} className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <ButtonLink to="/dashboard" size="lg" rightIcon={<ArrowRight className="size-4" />}>
